@@ -36,11 +36,12 @@ muscles, rest targets).
   window falls back to the single latest reading labeled with its date — never widen
   silently.
 - **iPhone Duo postures (11/30)**: Josh's phone is a foldable. Measured from his
-  screenshots (Apple publishes no point sizes): closed ≈ 375×678pt, open portrait
+  screenshots (Apple publishes no point sizes): closed ≈ 373×678pt, open portrait
   ≈ 626×890pt with a ~76pt top inset and the status cluster top-right, open landscape
-  ≈ 810×626pt. **iOS keeps a home-screen web app OUT of the system clock strip** (right
-  edge when closed and in open landscape) — `viewport-fit=cover` does not reach it, so
-  never design into it. All of it is plain CSS media queries near the `footer` rule:
+  ≈ 810×626pt. iOS lays the page out LEFT of the system clock strip (right edge when
+  closed and in open landscape) and `viewport-fit=cover` does not change that; the
+  strip is reached only by the overflow trick below. The posture rules are plain CSS
+  media queries near the `footer` rule:
   `max-height:720px` folds the tab row while a session is RUNNING (`.bar.insess`, set in
   `updFinish` = started and not yet banked today) behind the `#tabtog` chip in the brand
   row (`setTabsOpen`; `select()` re-folds and clears it for the Log view);
@@ -53,7 +54,8 @@ muscles, rest targets).
   only fires for insets ≥60pt, ordinary phones keep plain padding). Headless Chromium has
   no safe-area inset — test by swapping `env(safe-area-inset-top)` for a CSS variable in
   the served copy.
-  **Clock-strip mode (11/30.b/.c, switch in Log tab → Display, off by default)**:
+  **Clock-strip mode (11/30.b–.d; on by default for the home-screen app since .d,
+  switch in Log tab → Display)**:
   confirmed on Josh's phone — the web view spans the strip, the layout viewport does
   not (screen 457×678, app 373×678, `safe-area-inset-right` 0), and ROOT content that
   overflows the viewport paints in the strip. `html.railx` widens `body` by `screen`
@@ -64,9 +66,14 @@ muscles, rest targets).
   hides cards sliding past beside the header and under the camera/clock; (2) the page
   becomes horizontally scrollable — `touch-action:pan-y` stops pans, the scroll handler
   snaps `pageXOffset` back to 0, and **never call `scrollIntoView`** (it drags the page
-  sideways; use `scrollToEl`); (3) text inputs must end inside the layout viewport or
-  iOS shoves the page sideways on focus — the tick column absorbs the strip, setup and
-  note inputs keep a right margin. Fixed-position bits (toast, rest pill, confirm
+  sideways; use `scrollToEl`); (3) **nothing tappable or typable goes in the
+  strip**: iOS shoves the page sideways to reveal a focused field there, and the system's
+  camera pill / clock / Wi-Fi float over it and drop ~70pt lower when a Live Activity
+  (music) is showing, so their position is unknowable. The tick column widens by the
+  strip with the tick kept at its left; the strip half of each set row shows last time's
+  matching set (`data-last` stamped in `renderPrev`, drawn by CSS only in strip mode);
+  setup and note inputs keep a right margin; the mask is exactly the header's height;
+  `scrollbar-width:none` hides the sideways scroll indicator. Fixed-position bits (toast, rest pill, confirm
   dialog) stay within the 373pt viewport. The Display card prints the live numbers.
 - **Blank means unrecorded, never zero** (Josh's rule, 2026-08-11). Untouched
   inputs — effort, elbow, energy, weights — are omitted from the log, the webhook
