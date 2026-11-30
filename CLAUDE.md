@@ -40,7 +40,7 @@ muscles, rest targets).
   ≈ 626×890pt with a ~76pt top inset and the status cluster top-right, open landscape
   ≈ 810×626pt. iOS lays the page out LEFT of the system clock strip (right edge when
   closed and in open landscape) and `viewport-fit=cover` does not change that; the
-  strip is reached only by the overflow trick below. The posture rules are plain CSS
+  strip is reached only by the viewport-tag method below. The posture rules are plain CSS
   media queries near the `footer` rule:
   `max-height:720px` folds the tab row while a session is RUNNING (`.bar.insess`, set in
   `updFinish` = started and not yet banked today) behind the `#tabtog` chip in the brand
@@ -54,39 +54,43 @@ muscles, rest targets).
   only fires for insets ≥60pt, ordinary phones keep plain padding). Headless Chromium has
   no safe-area inset — test by swapping `env(safe-area-inset-top)` for a CSS variable in
   the served copy.
-  **Clock-strip ("full width") mode — ON by default for the home-screen app since
-  11/30.j, by Josh's explicit choice after being told it is unreliable ("I want full
-  width mode on"). Switch in Log tab → Display; preference field `rail2` (1 on, 0 off,
-  unset = default on when standalone; the old `rail` field is ignored). It is NOT
-  solved: across .b–.h some launches paint the strip and others clip the page at the
-  layout viewport for the whole session, cause unproven. Don't remove it or default it
-  off without asking Josh.** What is known:
-  confirmed on Josh's phone — the web view spans the strip, the layout viewport does
-  not (screen 457×678, app 373×678, `safe-area-inset-right` 0), and ROOT content that
-  overflows the viewport paints in the strip. `html.railx` widens `body` by `screen`
-  minus `innerWidth` (40–140pt gaps only; preference in the `workouts.ui` localStorage
-  key, deliberately outside `state`). Device-proven rules: (1) the sticky header's layer
-  is CLIPPED at the layout viewport, so its children keep a strip-wide right margin and
-  `#railmask` (plain absolutely-positioned root content, moved in the scroll handler)
-  hides cards sliding past beside the header and under the camera/clock; (2) the page
-  becomes horizontally scrollable — `touch-action:pan-y` stops pans, the scroll handler
-  snaps `pageXOffset` back to 0, and **never call `scrollIntoView`** (it drags the page
-  sideways; use `scrollToEl`); (3) **nothing tappable or typable goes in the
-  strip**: iOS shoves the page sideways to reveal a focused field there, and the system's
-  camera pill / clock / Wi-Fi float over it and drop ~70pt lower when a Live Activity
-  (music) is showing, so their position is unknowable. The tick column widens by the
-  strip with the tick kept at its left; the strip half of each set row shows last time's
-  matching set (`data-last` stamped in `renderPrev`, drawn by CSS only in strip mode);
-  setup and note inputs keep a right margin; the mask is exactly the header's height;
-  (4) **the unsolved part**: a clipped session shows document scroll width 457 and
-  `strip used 84`, i.e. the layout IS wide and only the painting stops at 373. Three
-  theories were shipped and disproved on device: `scrollbar-width:none` (.d), the
-  `document.write` update swap (.g), and "first render wide and tall" (.h — whose
-  staged start never ran, because `innerWidth` is wrong at parse time on the phone and
-  the wide layout is really applied by a later `resize`). The switch now uses a staged
-  start that waits for `load` before reading the gap, and the Display readout prints
-  scroll width, start mode, first `innerWidth` and resize count for the next attempt. Fixed-position bits (toast, rest pill, confirm
-  dialog) stay within the 373pt viewport. The Display card prints the live numbers.
+  **Full width on the closed Duo — viewport-tag method since 11/30.k; ON by default for
+  the home-screen app (Josh: "I want full width mode on"); switch in Log tab → Display,
+  preference `rail2` in the `workouts.ui` localStorage key (outside `state`).**
+  How it works, from the DuoWide project's source (github.com/hyungchulc/duowide, MIT —
+  a working Safari userscript with device-measured notes; read it before changing any of
+  this) and Offform's Safari guide: the strip is an obscured inset, so `viewport-fit=cover`
+  and all safe-area values are useless for it. `applyRail()` rewrites the viewport tag to
+  `width=<screen.width>,height=<innerHeight>,initial-scale=1,minimum-scale=1,
+  maximum-scale=1,viewport-fit=cover`; the page is then LAID OUT across the whole screen
+  and iOS draws what falls under the strip. Rules that go with it:
+  (1) `screen.width` is the whole screen; `innerWidth`, the visual viewport, `vw` and
+  media queries keep counting only the part shown (373), before and after widening — so
+  the gap is `screen.width − visualViewport.width` and the closed-phone media queries
+  still match. Percent widths and the layout itself are 457.
+  (2) the tag needs the visible HEIGHT too, or fixed boxes sit too low; a keyboard must
+  never shorten it (`RAIL_H`, `typingNow`).
+  (3) nothing is rewritten while the page is hidden (iOS lays it out at odd sizes for the
+  app switcher), and 8 tag writes in 5s trips `RAIL_OFF` and restores iOS's own layout.
+  (4) the page can slide sideways by the strip's width: `touch-action:pan-y`,
+  `overscroll-behavior-x:none`, and `holdX()` (`scrollBy`, never `scrollTo`, never under
+  a finger, 140ms after the last scroll). **Never call `scrollIntoView`** — use
+  `scrollToEl`. Scroll bars are hidden with `scrollbar-color:transparent transparent`.
+  (5) a tapped field right of centre makes Safari slide the page: `steerFocus` refocuses
+  with `preventScroll` at mouseup and click and does the vertical reveal itself.
+  (6) **nothing tappable or typable goes under the strip** (camera pill / clock / Wi-Fi
+  float there and move when a Live Activity shows): header children keep a strip-wide
+  right margin, the tick column widens with the tick at its left, the strip half of each
+  set row shows last time's set (`data-last`, stamped in `renderPrev`), setup and note
+  inputs keep a right margin. Fixed pieces (toast, rest pill, dialog) are positioned from
+  the measured `--shown` / `--fixw`, because browsers disagree on the fixed box.
+  (7) upright only: landscape keeps iOS's own layout until the strip side is known.
+  History, so nobody repeats it: builds .b–.j used a weaker trick (a device-width viewport
+  with the body pushed wider, no `minimum-scale`), which painted the strip on some
+  launches and clipped it on others; three guessed causes were shipped and disproved
+  before the method above was looked up. Test with Playwright `isMobile:true` (desktop
+  Chromium ignores the viewport tag) and `screen` overridden; Chromium places fixed boxes
+  and counts `vw` differently from Safari, so only the phone proves those.
 - **Blank means unrecorded, never zero** (Josh's rule, 2026-08-11). Untouched
   inputs — effort, elbow, energy, weights — are omitted from the log, the webhook
   payload, and Airtable, and no reader (app, automation, either Claude) may infer

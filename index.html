@@ -371,42 +371,45 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-
  #logbtn{padding:7px 9px;letter-spacing:.08em}
 }
 #rotline .pend{white-space:nowrap}
-/* EXPERIMENT (11/30.b): the app's scroll view spans the whole screen but iOS
-   lays the page out left of the clock strip. With the Display switch on, the
-   body is made wider than the viewport by the strip's width so cards spill
-   into it; the sticky header keeps its own contents left of the strip (the
-   camera and clock live at its top) and stays tall enough to cover them.
-   Off by default: if iOS clips the overflow, cards would be cut off. */
-/* scrollbar-width:none was tried here in .d and stays out: that build was
-   clipped on device, though the in-place update swap is the likelier cause
-   (see selfUpdate). The faint sideways scroll indicator is the price. */
-html.railx{touch-action:pan-y}
-html.railboot main,html.railboot footer{display:none}
-#dispdiag p{max-width:calc(100vw - 58px)}
-html.railx body{width:calc(100% + var(--rail,0px))}
-/* confirmed on device (.b): root content paints in the strip, but the sticky
-   header's layer is clipped at the layout viewport — so its children stay
-   inside it, and #railmask (plain root content, moved on scroll) hides the
-   cards that would otherwise slide past beside the header and under the clock */
+/* FULL WIDTH ON iPHONE DUO (.k, viewport-tag method).
+   On the closed phone iOS lays a page out only up to the strip that holds
+   the camera, clock and Wi-Fi (84pt of the 457pt screen here). The strip is
+   an obscured inset: viewport-fit=cover and every safe-area value do nothing
+   for it. What does work, as documented and measured by the DuoWide project
+   (github.com/hyungchulc/duowide, MIT) and Offform's Safari guide: give the
+   viewport tag the WHOLE screen as a number, with the visible height and
+   initial-scale=1, minimum-scale=1. The page is then laid out across the
+   screen and iOS draws what falls under the strip. applyRail() writes that
+   tag; these rules keep everything you tap or type clear of the strip.
+   The earlier builds (.b-.j) only pushed content past a device-width
+   viewport with no minimum-scale, which is why the strip came and went. */
+html.railx{touch-action:pan-y;overscroll-behavior-x:none;scrollbar-color:transparent transparent}
+#dispdiag p{max-width:calc(100vw - 58px);overflow-wrap:anywhere}
+/* header controls end before the strip; its background runs on under it.
+   #railmask is the fallback for a header layer iOS clips at the visible part */
 html.railx .bar > *{margin-right:var(--rail,0px)}
 html.railx .savestat{width:auto}
-#railmask{display:none;position:absolute;left:100%;top:0;width:var(--rail,0px);background:var(--bg);
+#railmask{display:none;position:absolute;left:calc(100% - var(--rail,0px));top:0;width:var(--rail,0px);background:var(--bg);
  border-bottom:1px solid var(--line);z-index:19;pointer-events:none}
 html.railx #railmask{display:block}
-/* nothing you tap or type in lives in the strip (.d): the system's camera
-   pill, clock and Wi-Fi float over it and move down when a Live Activity is
-   showing, and iOS shoves the page sideways to reveal a focused field there.
-   The tick column grows by the strip's width with the tick kept at its left;
-   the strip half of each set row shows last time's set, read-only. */
+/* fixed pieces: browsers disagree on which box they are placed in once the
+   page is wider than the part shown (Safari: the whole laid-out page), so
+   applyRail() measures that box (--fixw) and the part shown (--shown) and
+   these keep them clear of the strip either way */
+html.railx #toast{left:calc(var(--shown,100vw) / 2)}
+html.railx .rest{right:calc(var(--fixw,100vw) - var(--shown,100vw) + 12px)}
+html.railx .ask{padding-right:calc(var(--fixw,100vw) - var(--shown,100vw) + 22px)}
+/* nothing you tap or type in lives under the strip: the system's camera
+   pill, clock and Wi-Fi float over it and drop lower when a Live Activity
+   is showing. The tick column grows by the strip's width with the tick kept
+   at its left; the strip half of each set row shows last time's set. */
 html.railx .log thead th:last-child{width:calc(46px + var(--rail,0px))}
 html.railx .log thead th:last-child::after{content:'last';float:right;padding-right:12px}
 html.railx .log tr.mr td:last-child{position:relative}
 html.railx .log tr.mr td:last-child::after{content:attr(data-last);position:absolute;right:12px;top:0;bottom:0;
  display:flex;align-items:center;font-size:11px;letter-spacing:.02em;color:var(--steel);white-space:nowrap}
-@media(max-width:599px){
- html.railx .setg{margin-right:calc(14px + var(--rail,0px))}
- html.railx .notebox{margin-right:var(--rail,0px)}
-}
+html.railx .setg{margin-right:calc(14px + var(--rail,0px))}
+html.railx .notebox{margin-right:var(--rail,0px)}
 #dispdiag button{appearance:none;background:var(--surf2);border:1px solid var(--line);border-radius:4px;color:var(--ink);
  font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:11px 14px;cursor:pointer;margin:2px 0 8px}
 #dispdiag button.on{border-color:#2F5C41;color:#8FD3A6}
@@ -1528,7 +1531,7 @@ footer b{color:var(--ink);font-weight:500}
 </div></section><section role="tabpanel" id="s-AR" aria-labelledby="t-AR" class="pane" hidden><p class="pane-hd">0 movements · run in order<span data-saved class="saved"></span></p><p class="armnote" id="armnote" hidden></p></section><section role="tabpanel" id="s-WK" aria-label="Log" class="pane" hidden><div class="wkcard" id="goalwrap" hidden><h3>Goal</h3><div id="goalcard"></div></div><div class="wkcard"><h3>Muscle coverage · trailing 7 days</h3><div id="heatmap"></div><p class="wk-legend"><i class="lg lg-low"></i>under 8 sets <i class="lg lg-ok"></i>8–20 <i class="lg lg-hi"></i>20+</p></div><div class="wkcard"><h3>Consistency · last 8 weeks</h3><div id="cal"></div><p id="streak" class="wk-sub"></p><p class="wk-sub">tap a lit day for the full session</p></div><div class="wkcard" id="dayd" hidden><h3 id="dayd-h">Session detail</h3><div id="dayd-b"></div></div><div class="wkcard"><h3>Recomposition</h3><div id="recomp"></div></div><div class="wkcard"><h3>Bodyweight</h3><div id="bwcard"></div></div><div class="wkcard"><h3>Sync log · last attempts</h3><div id="synclog"></div></div><div class="wkcard"><h3>Display</h3><div id="dispdiag"></div></div></section></main>
 
 <footer>
-  <div class="ft-bar"><span id="mode">Checking storage…</span><span id="buildv">build 2026-11-30.j</span></div>
+  <div class="ft-bar"><span id="mode">Checking storage…</span><span id="buildv">build 2026-11-30.k</span></div>
   <p class="ft-tip" id="sync" hidden></p>
   <p class="ft-tip" id="syncclear" hidden><u>Already confirmed these landed in Airtable? Tap here to clear the queue.</u></p>
   <p class="ft-tip"><b>Finish</b> banks the session, syncs it to Airtable, and copies your log — paste it to Claude whenever you want the coach.</p>
@@ -1947,17 +1950,156 @@ function showUndo(on){
   if(on && snapshot) b.textContent = 'Undo ' + snapshot.label;
 }
 
-// ---- clock-strip experiment + screen readout (11/30.b) ----
-// device-only UI preference, kept OUT of state (its own localStorage key) so
-// it never rides the sync payload or the state whitelist
+// ---- full width on iPhone Duo: viewport-tag method (11/30.k) ----
+// See the CSS note above. Facts this code relies on, all measured on a Duo by
+// the DuoWide project and matching Josh's own readouts:
+//  - screen.width is the whole screen (457 here); innerWidth, the visual
+//    viewport, vw units and media queries keep counting only the part the
+//    strip leaves clear (373), before AND after the page is widened;
+//  - a numeric width alone makes fixed boxes sit too low, so the tag also
+//    carries the visible height;
+//  - the widened page can slide sideways by the strip's width: touch-action
+//    stops pans, overscroll-behavior-x stops the bounce, and holdX() puts
+//    back what a focus or a script moved (scrollBy, never scrollTo, and
+//    never under a finger or mid-glide);
+//  - a tapped field right of centre makes Safari slide the page to centre
+//    it; refocusing with preventScroll at mouseup and click declines that
+//    scroll, so the vertical reveal is done here instead;
+//  - going to the background, iOS lays the page out at odd sizes for the app
+//    switcher: nothing is rewritten while the page is hidden.
+// Device-only preference, kept OUT of state (its own localStorage key).
 var UIKEY = 'workouts.ui';
 function uiGet(){ try { return JSON.parse(window.localStorage.getItem(UIKEY) || '{}') || {}; } catch(e){ return {}; } }
 function uiSet(o){ try { window.localStorage.setItem(UIKEY, JSON.stringify(o)); } catch(e){} }
+var VP_META = document.querySelector('meta[name="viewport"]');
+var VP_ORIG = VP_META ? VP_META.getAttribute('content') : '';
+var RAIL_NOW = 0, RAIL_H = {}, RAIL_WRITES = [], RAIL_OFF = '', RAIL_TOUCH = false, RAIL_T = 0;
+var IW0 = window.innerWidth, RESIZES = 0;
+function shownWidth(){
+  var v = window.visualViewport;
+  return v && v.width ? v.width * (v.scale || 1) : window.innerWidth;
+}
+function isStandalone(){
+  try { return !!(window.navigator.standalone || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)); } catch(e){ return false; }
+}
+// on by default for the home-screen app (Josh, 11/30: "I want full width
+// mode on"); rail2: 1 on, 0 off, unset = default
+function railWanted(){
+  var u = uiGet().rail2;
+  return u === 1 || (u === undefined && isStandalone());
+}
+function typingNow(){
+  var a = document.activeElement;
+  return !!(a && a.matches && a.matches('input.w, input.r, input.setgin, input.exnote, textarea'));
+}
+// {gap, full, h} when the closed phone's strip is beside the page, else null
+function railTarget(){
+  if(!railWanted() || RAIL_OFF) return null;
+  var shown = shownWidth(), ih = window.innerHeight;
+  if(!(shown > 0) || shown >= ih) return null;      // upright only: landscape keeps iOS's own layout for now
+  var full = Math.round(Math.min(screen.width, screen.height)), gap = Math.round(full - shown);
+  if(gap < 40 || gap > 140) return null;            // a strip-sized gap, not a desktop window or another app beside us
+  var key = String(full), h = Math.ceil(ih - 0.05);
+  if(RAIL_H[key] && (typingNow() || h < RAIL_H[key])) h = RAIL_H[key];   // a keyboard never shortens it
+  else RAIL_H[key] = h;
+  return {gap: gap, full: full, h: h};
+}
+function setViewport(content){
+  if(!VP_META || VP_META.getAttribute('content') === content) return;
+  var now = Date.now();
+  RAIL_WRITES = RAIL_WRITES.filter(function(t){ return now - t < 5000; });
+  // if the readings ever disagree with themselves, stop and stay as iOS lays it out
+  if(RAIL_WRITES.length >= 8){ RAIL_OFF = 'unstable readings'; content = VP_ORIG; }
+  RAIL_WRITES.push(now);
+  VP_META.setAttribute('content', content);
+}
+function applyRail(){
+  var root = document.documentElement;
+  if(document.visibilityState === 'hidden') return RAIL_NOW;
+  var t = railTarget();
+  if(t) setViewport('width=' + t.full + ',height=' + t.h + ',initial-scale=1,minimum-scale=1,maximum-scale=1,viewport-fit=cover');
+  else setViewport(VP_ORIG);
+  if(RAIL_OFF) t = null;
+  RAIL_NOW = t ? t.gap : 0;
+  root.classList.toggle('railx', RAIL_NOW > 0);
+  root.style.setProperty('--rail', RAIL_NOW + 'px');
+  if(RAIL_NOW && document.body){
+    // the part shown, and the box fixed elements are placed in (see the CSS)
+    var shownW = Math.round(shownWidth()), fx = document.createElement('div');
+    fx.style.cssText = 'position:fixed;left:0;right:0;top:0;height:0;visibility:hidden;pointer-events:none';
+    document.body.appendChild(fx);
+    var fixW = Math.round(fx.getBoundingClientRect().width) || shownW;
+    document.body.removeChild(fx);
+    root.style.setProperty('--shown', shownW + 'px');
+    root.style.setProperty('--fixw', fixW + 'px');
+  }
+  if(RAIL_NOW && !document.getElementById('railmask')){
+    var mk = document.createElement('div');
+    mk.id = 'railmask';
+    document.body.appendChild(mk);
+  }
+  railMask();
+  holdX();
+  return RAIL_NOW;
+}
+// keep the mask exactly level with the sticky header
+function railMask(){
+  var mk = document.getElementById('railmask');
+  if(!mk || !RAIL_NOW) return;
+  var bar = document.querySelector('.bar');
+  // clamp at 0: during the rubber-band bounce at the top the offset goes
+  // negative while the header rides down with the page
+  mk.style.top = Math.max(0, window.pageYOffset || 0) + 'px';
+  mk.style.height = (bar ? bar.getBoundingClientRect().height : 0) + 'px';
+}
+// put the page back at its left edge: by how far, not to where, and never
+// while a finger is down
+function holdX(){
+  if(!RAIL_NOW || RAIL_TOUCH) return;
+  var x = window.pageXOffset || 0;
+  if(Math.abs(x) > 0.5) window.scrollBy({left: -x, top: 0, behavior: 'instant'});
+}
+// vertical-only replacement for scrollIntoView, which also drags a
+// wider-than-viewport page sideways
+function scrollToEl(el, nearest){
+  var r = el.getBoundingClientRect(), bar = document.querySelector('.bar');
+  var off = (bar ? bar.getBoundingClientRect().height : 0) + 8;
+  if(nearest && r.top >= off && r.bottom <= window.innerHeight) return;
+  window.scrollTo({top: r.top + (window.pageYOffset || 0) - off, behavior: 'smooth'});
+}
+window.addEventListener('scroll', function(){
+  if(!RAIL_NOW) return;
+  railMask();
+  // not mid-glide: wait until the page has been still for a moment
+  clearTimeout(RAIL_T);
+  RAIL_T = setTimeout(holdX, 140);
+}, {passive: true});
+document.addEventListener('touchstart', function(){ RAIL_TOUCH = true; }, {passive: true, capture: true});
+['touchend', 'touchcancel'].forEach(function(n){
+  document.addEventListener(n, function(e){
+    RAIL_TOUCH = !!(e.touches && e.touches.length);
+    if(!RAIL_TOUCH){ clearTimeout(RAIL_T); RAIL_T = setTimeout(holdX, 140); }
+  }, {passive: true, capture: true});
+});
+// a tapped field: decline Safari's own scroll (it centres the field across
+// the visible part and would slide the page sideways), then bring the field
+// up above the keyboard ourselves
+function steerFocus(e){
+  if(!RAIL_NOW || !typingNow()) return;
+  var a = document.activeElement;
+  if(e.target !== a) return;
+  try { a.focus({preventScroll: true}); } catch(err){ return; }
+  var r = a.getBoundingClientRect(), bar = document.querySelector('.bar');
+  var top = (bar ? bar.getBoundingClientRect().bottom : 0) + 64;
+  if(r.top < top - 56 || r.bottom > window.innerHeight * 0.42) window.scrollBy({left: 0, top: r.top - top, behavior: 'smooth'});
+}
+document.addEventListener('mouseup', steerFocus, true);
+document.addEventListener('click', steerFocus, true);
+(function(){
+  var bar = document.querySelector('.bar');
+  if(bar && window.ResizeObserver) new ResizeObserver(function(){ railMask(); }).observe(bar);
+})();
 function railInfo(){
-  var iw = window.innerWidth, ih = window.innerHeight, land = iw > ih;
-  var sw0 = (window.screen && screen.width) || iw, sh0 = (window.screen && screen.height) || ih;
-  // iOS reports screen.* in portrait terms whatever the rotation
-  var sw = land ? Math.max(sw0, sh0) : Math.min(sw0, sh0);
   var ins = [0, 0, 0, 0];
   try {
     var pr = document.createElement('div');
@@ -1967,109 +2109,37 @@ function railInfo(){
     ins = [cs.paddingTop, cs.paddingRight, cs.paddingBottom, cs.paddingLeft].map(function(v){ return Math.round(parseFloat(v) || 0); });
     document.body.removeChild(pr);
   } catch(e){}
-  var gap = Math.round(sw - iw);
-  return {iw: iw, ih: ih, sw0: sw0, sh0: sh0, land: land, ins: ins, gap: gap,
-          cw: document.documentElement.clientWidth,
-          vv: window.visualViewport ? Math.round(window.visualViewport.width) : 0,
-          sa: !!(window.navigator.standalone || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches))};
+  return {iw: window.innerWidth, ih: window.innerHeight, sw0: (window.screen && screen.width) || 0, sh0: (window.screen && screen.height) || 0,
+          shown: Math.round(shownWidth()), ins: ins, cw: document.documentElement.clientWidth, sa: isStandalone()};
 }
-// ON by default for the home-screen app (.j) at Josh's explicit request,
-// knowing it is unreliable: on the phone the strip paints on some launches
-// and is clipped on others, cause unproven. The Display switch turns it off
-// and that choice sticks (rail2: 1 on, 0 off, unset = default).
-var IW0 = window.innerWidth, RESIZES = 0;
-function isStandalone(){
-  try { return !!(window.navigator.standalone || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)); } catch(e){ return false; }
-}
-function railWanted(){
-  var u = uiGet().rail2;
-  return u === 1 || (u === undefined && isStandalone());
-}
-function applyRail(){
-  var root = document.documentElement, info = railInfo();
-  // only a strip-sized gap counts; anything else (desktop, odd screen.* values) is a no-op
-  var r = (railWanted() && info.gap >= 40 && info.gap <= 140) ? info.gap : 0;
-  root.classList.toggle('railx', r > 0);
-  root.style.setProperty('--rail', r + 'px');
-  if(r && !document.getElementById('railmask')){
-    var mk = document.createElement('div');
-    mk.id = 'railmask';
-    document.body.appendChild(mk);
-  }
-  if(window.pageXOffset) window.scrollTo(0, window.pageYOffset);
-  railMask();
-  return r;
-}
-// keep the mask exactly level with the sticky header
-function railMask(){
-  var mk = document.getElementById('railmask');
-  if(!mk || !document.documentElement.classList.contains('railx')) return;
-  var bar = document.querySelector('.bar');
-  // clamp at 0: during the rubber-band bounce at the top the offset goes
-  // negative while the header rides down with the page
-  mk.style.top = Math.max(0, window.pageYOffset || 0) + 'px';
-  mk.style.height = (bar ? bar.getBoundingClientRect().height : 0) + 'px';
-}
-// vertical-only replacement for scrollIntoView, which also drags a
-// wider-than-viewport page sideways (how the .b build got stuck off-centre)
-function scrollToEl(el, nearest){
-  var r = el.getBoundingClientRect(), bar = document.querySelector('.bar');
-  var off = (bar ? bar.getBoundingClientRect().height : 0) + 8;
-  if(nearest && r.top >= off && r.bottom <= window.innerHeight) return;
-  window.scrollTo({top: r.top + (window.pageYOffset || 0) - off, behavior: 'smooth'});
-}
-window.addEventListener('scroll', function(){
-  if(!document.documentElement.classList.contains('railx')) return;
-  if(window.pageXOffset) window.scrollTo(0, window.pageYOffset);
-  railMask();
-}, {passive: true});
-(function(){
-  var bar = document.querySelector('.bar');
-  if(bar && window.ResizeObserver) new ResizeObserver(function(){ railMask(); }).observe(bar);
-})();
 function renderDisp(){
   var el = document.getElementById('dispdiag'); if(!el) return;
   var r = applyRail(), i = railInfo(), on = railWanted();
-  el.innerHTML = '<button type="button" id="railbtn"' + (on ? ' class="on"' : '') + '>Full width (clock strip): ' + (on ? 'on' : 'off') + '</button>' +
-    '<p class="wk-sub">Widens the cards into the strip beside the clock. Some launches come up cut off on the right; switching this off and on again, or reopening the app, is the thing to try.</p>' +
-    '<p class="wk-sub">screen ' + i.sw0 + '\u00d7' + i.sh0 + ' \u00b7 app ' + i.iw + '\u00d7' + i.ih + ' \u00b7 doc ' + i.cw + ' \u00b7 vv ' + i.vv +
-    ' \u00b7 gap ' + i.gap + ' \u00b7 strip used ' + r + ' \u00b7 insets ' + i.ins.join('/') + ' \u00b7 ' + (i.sa ? 'home-screen' : 'browser') +
-    ' \u00b7 scroll ' + document.documentElement.scrollWidth + ' \u00b7 ' + (window.__wkSwap ? 'swapped' : 'loaded') +
-    ' \u00b7 start ' + (window.__wkBoot || 'plain') + ' \u00b7 first width ' + IW0 + ' \u00b7 resizes ' + RESIZES + '</p>';
+  el.innerHTML = '<button type="button" id="railbtn"' + (on ? ' class="on"' : '') + '>Full width: ' + (on ? 'on' : 'off') + '</button>' +
+    '<p class="wk-sub">Lays the page out across the whole screen, under the strip beside the clock, when the phone is closed and upright. Nothing you tap or type sits under the strip.</p>' +
+    '<p class="wk-sub">screen ' + i.sw0 + '×' + i.sh0 + ' · shown ' + i.shown + ' · inner ' + i.iw + '×' + i.ih + ' · doc ' + i.cw +
+    ' · strip ' + r + (RAIL_OFF ? ' (off: ' + RAIL_OFF + ')' : '') + ' · scroll ' + document.documentElement.scrollWidth + ' · x ' + Math.round(window.pageXOffset || 0) +
+    ' · insets ' + i.ins.join('/') + ' · ' + (i.sa ? 'home-screen' : 'browser') + ' · ' + (window.__wkSwap ? 'swapped' : 'loaded') +
+    ' · first width ' + IW0 + ' · resizes ' + RESIZES + ' · tag writes ' + RAIL_WRITES.length +
+    '<br>tag: ' + (VP_META ? VP_META.getAttribute('content') : 'none') + '</p>';
   var btn = document.getElementById('railbtn');
   if(btn) btn.addEventListener('click', function(){
     var u = uiGet(); u.rail2 = railWanted() ? 0 : 1; uiSet(u);
+    RAIL_OFF = '';
     renderDisp();
   });
 }
-// STAGED START (experimental, only when the switch is on). Idea under test:
-// first render narrow with the content hidden (header only = short page),
-// widen once the window has settled, then reveal the content. The .h version
-// never ran on the phone because innerWidth is wrong at parse time there
-// (readout said 'start plain'), so this one does not look at the gap until
-// the load event (or 700ms), and the readout records what it saw.
-(function(){
-  var root = document.documentElement;
-  if(!railWanted()){ applyRail(); return; }
-  var raf = window.requestAnimationFrame || function(f){ return setTimeout(f, 16); };
-  function frames(fn){ raf(function(){ raf(fn); }); }
-  var done = false;
-  root.classList.add('railboot');
-  window.__wkBoot = 'staging';
-  function go(){
-    if(done) return;
-    done = true;
-    frames(function(){
-      var r = applyRail();
-      window.__wkBoot = r ? 'staged' : 'staged-nogap';
-      frames(function(){ setTimeout(function(){ root.classList.remove('railboot'); railMask(); }, 100); });
-    });
-  }
-  if(document.readyState === 'complete') go(); else window.addEventListener('load', go);
-  setTimeout(go, 700);
-})();
-window.addEventListener('resize', function(){ RESIZES++; applyRail(); if(curSession() === 'WK') renderDisp(); });
-window.addEventListener('orientationchange', function(){ setTimeout(function(){ applyRail(); if(curSession() === 'WK') renderDisp(); }, 300); });
+// the window's size is not settled at parse time on the phone, so look
+// again as it settles and whenever it changes
+function railLook(){ applyRail(); if(curSession() === 'WK') renderDisp(); }
+applyRail();
+[60, 250, 700, 1500].forEach(function(ms){ setTimeout(applyRail, ms); });
+window.addEventListener('load', applyRail);
+window.addEventListener('pageshow', applyRail);
+document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'visible') setTimeout(railLook, 80); });
+window.addEventListener('resize', function(){ RESIZES++; clearTimeout(railLook.t); railLook.t = setTimeout(railLook, 120); });
+window.addEventListener('orientationchange', function(){ setTimeout(railLook, 300); });
+if(window.visualViewport) window.visualViewport.addEventListener('resize', function(){ clearTimeout(railLook.t); railLook.t = setTimeout(railLook, 120); });
 function setTabsOpen(on){
   var bar = document.querySelector('.bar'), chip = document.getElementById('tabtog');
   if(bar) bar.classList.toggle('tabsopen', !!on);
