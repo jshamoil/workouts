@@ -73,7 +73,9 @@ muscles, rest targets).
   strip with the tick kept at its left; the strip half of each set row shows last time's
   matching set (`data-last` stamped in `renderPrev`, drawn by CSS only in strip mode);
   setup and note inputs keep a right margin; the mask is exactly the header's height;
-  `scrollbar-width:none` hides the sideways scroll indicator. Fixed-position bits (toast, rest pill, confirm
+  **never put `scrollbar-width:none` on the root** — tried in .d to hide the sideways
+  scroll indicator, and on the phone it clipped the page at the layout viewport so the
+  strip went blank (reverted in .e; the faint indicator stays). Fixed-position bits (toast, rest pill, confirm
   dialog) stay within the 373pt viewport. The Display card prints the live numbers.
 - **Blank means unrecorded, never zero** (Josh's rule, 2026-08-11). Untouched
   inputs — effort, elbow, energy, weights — are omitted from the log, the webhook
