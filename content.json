@@ -121,8 +121,8 @@
     "next": {
       "w": 5,
       "r": 15,
-      "asof": "2026-10-28",
-      "why": "both sets — elbow rehab"
+      "asof": "2026-11-30",
+      "why": "rehab — unchanged"
     },
     "name": "Wrist Eccentrics — both directions",
     "equipment": "One dumbbell, 5 lb · forearm supported on a bench or your thigh",
@@ -172,10 +172,10 @@
     "setup": "Ancore anchors at chest height. STEP WELL FORWARD - far enough that the cables are already under real tension with your arms open wide, before rep one.",
     "note": "DISTANCE MATTERS ON THIS ONE (8/16): Ancore resistance RISES as the cable extends, so the stretch position - arms wide, where the chest actually grows - is where tension is lowest. Standing farther from the units restores load in the stretch. If the wide position feels loose, you are standing too close, regardless of the number on the plates.",
     "next": {
-      "w": 30,
+      "w": 20,
       "r": 12,
-      "asof": "2026-10-28",
-      "why": "30 x 12/10 — own 12"
+      "asof": "2026-11-30",
+      "why": "RESTART — down from 30"
     }
   },
   "a19": {
@@ -375,10 +375,10 @@
   },
   "a11": {
     "next": {
-      "w": 45,
-      "r": 12,
-      "asof": "2026-10-28",
-      "why": "45 x 12/10/10 on 10/27 (3 days after the last U1) — own 12 x3"
+      "w": 35,
+      "r": 10,
+      "asof": "2026-11-30",
+      "why": "RESTART — ~75% of 10/27 (45). Stop 2-3 reps short of failure; ramp warm-up"
     },
     "meta": {
       "inc": 5
@@ -387,10 +387,10 @@
   },
   "a12": {
     "next": {
-      "w": 40,
-      "r": 12,
-      "asof": "2026-10-28",
-      "why": "40x10x2 clean — climb to 12"
+      "w": 30,
+      "r": 10,
+      "asof": "2026-11-30",
+      "why": "RESTART — ~75% of 10/27 (40)"
     },
     "meta": {
       "inc": 5
@@ -399,10 +399,10 @@
   },
   "a13": {
     "next": {
-      "w": 90,
-      "r": 15,
-      "asof": "2026-10-28",
-      "why": "hold 90, climb to 15"
+      "w": 70,
+      "r": 12,
+      "asof": "2026-11-30",
+      "why": "RESTART — ~75% of 10/27 (90)"
     },
     "meta": {
       "lo": 12,
@@ -413,9 +413,9 @@
   "a15": {
     "next": {
       "w": 10,
-      "r": 17,
-      "asof": "2026-10-28",
-      "why": "3 sets this time"
+      "r": 12,
+      "asof": "2026-11-30",
+      "why": "RESTART — fewer reps, same 10s"
     },
     "meta": {
       "inc": 5,
@@ -574,10 +574,10 @@
       "ph": true
     },
     "next": {
-      "w": 15,
+      "w": 10,
       "r": 15,
-      "asof": "2026-10-28",
-      "why": "hold 15/hand"
+      "asof": "2026-11-30",
+      "why": "RESTART — 10/hand"
     }
   },
   "a25": {
@@ -660,10 +660,10 @@
       ]
     },
     "next": {
-      "w": 25,
-      "r": 45,
-      "asof": "2026-10-28",
-      "why": "40 sec x5 clean — up to 45"
+      "w": 20,
+      "r": 30,
+      "asof": "2026-11-30",
+      "why": "RESTART after ~5 weeks off (COVID) — tendons detrain too; easy holds"
     }
   },
   "b1a": {
