@@ -54,11 +54,13 @@ muscles, rest targets).
   only fires for insets ≥60pt, ordinary phones keep plain padding). Headless Chromium has
   no safe-area inset — test by swapping `env(safe-area-inset-top)` for a CSS variable in
   the served copy.
-  **Clock-strip mode — EXPERIMENTAL AND OFF BY DEFAULT since 11/30.i (switch in Log
-  tab → Display, preference field `rail2`; the old `rail` field is ignored). It is NOT
-  reliable: across .b–.h some launches paint the strip and others clip the page at the
-  layout viewport for the whole session, and no cause is proven. Do not turn it back on
-  by default without a launch-after-launch confirmation from Josh.** What is known:
+  **Clock-strip ("full width") mode — ON by default for the home-screen app since
+  11/30.j, by Josh's explicit choice after being told it is unreliable ("I want full
+  width mode on"). Switch in Log tab → Display; preference field `rail2` (1 on, 0 off,
+  unset = default on when standalone; the old `rail` field is ignored). It is NOT
+  solved: across .b–.h some launches paint the strip and others clip the page at the
+  layout viewport for the whole session, cause unproven. Don't remove it or default it
+  off without asking Josh.** What is known:
   confirmed on Josh's phone — the web view spans the strip, the layout viewport does
   not (screen 457×678, app 373×678, `safe-area-inset-right` 0), and ROOT content that
   overflows the viewport paints in the strip. `html.railx` widens `body` by `screen`

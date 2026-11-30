@@ -1528,7 +1528,7 @@ footer b{color:var(--ink);font-weight:500}
 </div></section><section role="tabpanel" id="s-AR" aria-labelledby="t-AR" class="pane" hidden><p class="pane-hd">0 movements · run in order<span data-saved class="saved"></span></p><p class="armnote" id="armnote" hidden></p></section><section role="tabpanel" id="s-WK" aria-label="Log" class="pane" hidden><div class="wkcard" id="goalwrap" hidden><h3>Goal</h3><div id="goalcard"></div></div><div class="wkcard"><h3>Muscle coverage · trailing 7 days</h3><div id="heatmap"></div><p class="wk-legend"><i class="lg lg-low"></i>under 8 sets <i class="lg lg-ok"></i>8–20 <i class="lg lg-hi"></i>20+</p></div><div class="wkcard"><h3>Consistency · last 8 weeks</h3><div id="cal"></div><p id="streak" class="wk-sub"></p><p class="wk-sub">tap a lit day for the full session</p></div><div class="wkcard" id="dayd" hidden><h3 id="dayd-h">Session detail</h3><div id="dayd-b"></div></div><div class="wkcard"><h3>Recomposition</h3><div id="recomp"></div></div><div class="wkcard"><h3>Bodyweight</h3><div id="bwcard"></div></div><div class="wkcard"><h3>Sync log · last attempts</h3><div id="synclog"></div></div><div class="wkcard"><h3>Display</h3><div id="dispdiag"></div></div></section></main>
 
 <footer>
-  <div class="ft-bar"><span id="mode">Checking storage…</span><span id="buildv">build 2026-11-30.i</span></div>
+  <div class="ft-bar"><span id="mode">Checking storage…</span><span id="buildv">build 2026-11-30.j</span></div>
   <p class="ft-tip" id="sync" hidden></p>
   <p class="ft-tip" id="syncclear" hidden><u>Already confirmed these landed in Airtable? Tap here to clear the queue.</u></p>
   <p class="ft-tip"><b>Finish</b> banks the session, syncs it to Airtable, and copies your log — paste it to Claude whenever you want the coach.</p>
@@ -1973,11 +1973,18 @@ function railInfo(){
           vv: window.visualViewport ? Math.round(window.visualViewport.width) : 0,
           sa: !!(window.navigator.standalone || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches))};
 }
-// OFF unless switched on by hand (.i): on the phone the strip paints on some
-// launches and is clipped on others, and no cause has been pinned down. The
-// preference moved to a new field (rail2) so every device starts from off.
+// ON by default for the home-screen app (.j) at Josh's explicit request,
+// knowing it is unreliable: on the phone the strip paints on some launches
+// and is clipped on others, cause unproven. The Display switch turns it off
+// and that choice sticks (rail2: 1 on, 0 off, unset = default).
 var IW0 = window.innerWidth, RESIZES = 0;
-function railWanted(){ return uiGet().rail2 === 1; }
+function isStandalone(){
+  try { return !!(window.navigator.standalone || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)); } catch(e){ return false; }
+}
+function railWanted(){
+  var u = uiGet().rail2;
+  return u === 1 || (u === undefined && isStandalone());
+}
 function applyRail(){
   var root = document.documentElement, info = railInfo();
   // only a strip-sized gap counts; anything else (desktop, odd screen.* values) is a no-op
@@ -2023,8 +2030,8 @@ window.addEventListener('scroll', function(){
 function renderDisp(){
   var el = document.getElementById('dispdiag'); if(!el) return;
   var r = applyRail(), i = railInfo(), on = railWanted();
-  el.innerHTML = '<button type="button" id="railbtn"' + (on ? ' class="on"' : '') + '>Clock strip (experimental): ' + (on ? 'on' : 'off') + '</button>' +
-    '<p class="wk-sub">Widens the cards into the strip beside the clock. Not reliable on this phone yet: some launches come up cut off. If that happens, turn it off.</p>' +
+  el.innerHTML = '<button type="button" id="railbtn"' + (on ? ' class="on"' : '') + '>Full width (clock strip): ' + (on ? 'on' : 'off') + '</button>' +
+    '<p class="wk-sub">Widens the cards into the strip beside the clock. Some launches come up cut off on the right; switching this off and on again, or reopening the app, is the thing to try.</p>' +
     '<p class="wk-sub">screen ' + i.sw0 + '\u00d7' + i.sh0 + ' \u00b7 app ' + i.iw + '\u00d7' + i.ih + ' \u00b7 doc ' + i.cw + ' \u00b7 vv ' + i.vv +
     ' \u00b7 gap ' + i.gap + ' \u00b7 strip used ' + r + ' \u00b7 insets ' + i.ins.join('/') + ' \u00b7 ' + (i.sa ? 'home-screen' : 'browser') +
     ' \u00b7 scroll ' + document.documentElement.scrollWidth + ' \u00b7 ' + (window.__wkSwap ? 'swapped' : 'loaded') +
