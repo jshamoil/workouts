@@ -15,8 +15,7 @@ muscles, rest targets).
 
 - Bump the build stamp in `#buildv` (`build YYYY-MM-DD.x`) on every user-visible change —
   the in-page self-updater refetches `index.html`, compares stamps, and hot-swaps via
-  `document.write` (or, in clock-strip mode, a real cache-busted navigation — see the
-  Duo notes). No stamp bump = phones never update.
+  `document.write`. No stamp bump = phones never update.
 - `sw.js` is network-first for `index.html` (write-through cache) so it never fights the
   self-updater; everything else is cache-first with background refresh. Keep it that way.
 - Develop on a `claude/...` branch; Josh's chat Claude ("the coach") reviews the diff via
@@ -74,14 +73,16 @@ muscles, rest targets).
   strip with the tick kept at its left; the strip half of each set row shows last time's
   matching set (`data-last` stamped in `renderPrev`, drawn by CSS only in strip mode);
   setup and note inputs keep a right margin; the mask is exactly the header's height;
-  (4) **a `document.write` hot-swap breaks the strip** — the swapped page is clipped at
-  the layout viewport until a real load (.d and .f arrived by swap and were clipped; .c
-  and .e were clean launches and worked; `scrollbar-width:none` in .d was first blamed
-  and stays out as unproven). So when `html.railx` is on, `selfUpdate` does
-  `location.replace(pathname + '?v=<stamp>')` instead of the in-place swap (`wk.renav.*`
-  and `wk.updated.*` sessionStorage flags prevent loops), and a boot check re-navigates
-  once if the page arrived via an older build's swap. Other devices keep the swap. The
-  Display readout shows `loaded`/`swapped` and the document's scroll width. Fixed-position bits (toast, rest pill, confirm
+  (4) **strip painting is latched at first render** (best reading of builds .b–.g, not
+  yet proven): a page that is already wide AND tall on its first render stays clipped
+  at the layout viewport for its whole life (every launch with a session already
+  running), while one that first renders short, or is widened later, keeps the strip
+  (launches on a pre-start page; the .b manual toggle). So `html.railx` is never set at
+  parse time: the STAGED START hides `main`/`footer` (`html.railboot`, header only =
+  short), widens two frames later, then reveals the content. Two wrong theories on the
+  way, both reverted: `scrollbar-width:none` (.d) and the `document.write` update swap
+  (.g briefly navigated instead). The Display readout shows scroll width,
+  `loaded`/`swapped` and the start mode. Fixed-position bits (toast, rest pill, confirm
   dialog) stay within the 373pt viewport. The Display card prints the live numbers.
 - **Blank means unrecorded, never zero** (Josh's rule, 2026-08-11). Untouched
   inputs — effort, elbow, energy, weights — are omitted from the log, the webhook

@@ -381,6 +381,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-
    clipped on device, though the in-place update swap is the likelier cause
    (see selfUpdate). The faint sideways scroll indicator is the price. */
 html.railx{touch-action:pan-y}
+html.railboot main,html.railboot footer{display:none}
+#dispdiag p{max-width:calc(100vw - 58px)}
 html.railx body{width:calc(100% + var(--rail,0px))}
 /* confirmed on device (.b): root content paints in the strip, but the sticky
    header's layer is clipped at the layout viewport — so its children stay
@@ -1526,7 +1528,7 @@ footer b{color:var(--ink);font-weight:500}
 </div></section><section role="tabpanel" id="s-AR" aria-labelledby="t-AR" class="pane" hidden><p class="pane-hd">0 movements · run in order<span data-saved class="saved"></span></p><p class="armnote" id="armnote" hidden></p></section><section role="tabpanel" id="s-WK" aria-label="Log" class="pane" hidden><div class="wkcard" id="goalwrap" hidden><h3>Goal</h3><div id="goalcard"></div></div><div class="wkcard"><h3>Muscle coverage · trailing 7 days</h3><div id="heatmap"></div><p class="wk-legend"><i class="lg lg-low"></i>under 8 sets <i class="lg lg-ok"></i>8–20 <i class="lg lg-hi"></i>20+</p></div><div class="wkcard"><h3>Consistency · last 8 weeks</h3><div id="cal"></div><p id="streak" class="wk-sub"></p><p class="wk-sub">tap a lit day for the full session</p></div><div class="wkcard" id="dayd" hidden><h3 id="dayd-h">Session detail</h3><div id="dayd-b"></div></div><div class="wkcard"><h3>Recomposition</h3><div id="recomp"></div></div><div class="wkcard"><h3>Bodyweight</h3><div id="bwcard"></div></div><div class="wkcard"><h3>Sync log · last attempts</h3><div id="synclog"></div></div><div class="wkcard"><h3>Display</h3><div id="dispdiag"></div></div></section></main>
 
 <footer>
-  <div class="ft-bar"><span id="mode">Checking storage…</span><span id="buildv">build 2026-11-30.g</span></div>
+  <div class="ft-bar"><span id="mode">Checking storage…</span><span id="buildv">build 2026-11-30.h</span></div>
   <p class="ft-tip" id="sync" hidden></p>
   <p class="ft-tip" id="syncclear" hidden><u>Already confirmed these landed in Airtable? Tap here to clear the queue.</u></p>
   <p class="ft-tip"><b>Finish</b> banks the session, syncs it to Airtable, and copies your log — paste it to Claude whenever you want the coach.</p>
@@ -2026,30 +2028,36 @@ function renderDisp(){
     '<p class="wk-sub">Widens the cards into the strip beside the clock. If anything looks cut off or shifted, turn it off.</p>' +
     '<p class="wk-sub">screen ' + i.sw0 + '\u00d7' + i.sh0 + ' \u00b7 app ' + i.iw + '\u00d7' + i.ih + ' \u00b7 doc ' + i.cw + ' \u00b7 vv ' + i.vv +
     ' \u00b7 gap ' + i.gap + ' \u00b7 strip used ' + r + ' \u00b7 insets ' + i.ins.join('/') + ' \u00b7 ' + (i.sa ? 'home-screen' : 'browser') +
-    ' \u00b7 scroll ' + document.documentElement.scrollWidth + ' \u00b7 ' + (window.__wkSwap ? 'swapped' : 'loaded') + '</p>';
+    ' \u00b7 scroll ' + document.documentElement.scrollWidth + ' \u00b7 ' + (window.__wkSwap ? 'swapped' : 'loaded') +
+    ' \u00b7 start ' + (window.__wkBoot || 'plain') + '</p>';
   var btn = document.getElementById('railbtn');
   if(btn) btn.addEventListener('click', function(){
     var u = uiGet(); u.rail = railWanted(railInfo()) ? 0 : 1; uiSet(u);
     renderDisp();
   });
 }
-applyRail();
-// self-heal: if this page arrived by an in-place swap (an older build's
-// updater did it) while the strip is in use, load it properly once
+// STAGED START (.h). Device evidence across builds .b-.g: a page that is
+// already wide AND tall on its first render stays clipped at the layout
+// viewport for its whole life; one that first renders short, or is widened
+// later, keeps the strip. So: first frame narrow with the content hidden
+// (header only = short), then widen, then reveal the content.
 (function(){
-  try {
-    if(!document.documentElement.classList.contains('railx')) return;
-    var bEl = document.getElementById('buildv'), b = bEl ? bEl.textContent : '';
-    if(!b || sessionStorage.getItem('wk.renav.' + b)) return;
-    var swapped = false, i, k;
-    for(i = 0; i < sessionStorage.length; i++){
-      k = sessionStorage.key(i);
-      if(k && k.indexOf('wk.updated.') === 0 && k !== 'wk.updated.' + b) swapped = true;
-    }
-    if(!swapped) return;
-    sessionStorage.setItem('wk.renav.' + b, '1');
-    location.replace(location.pathname + '?v=' + encodeURIComponent(b));
-  } catch(e){}
+  var root = document.documentElement, info = railInfo();
+  if(!(railWanted(info) && info.gap >= 40 && info.gap <= 140)){ applyRail(); return; }
+  function later(fn, ms){
+    var raf = window.requestAnimationFrame || function(f){ return setTimeout(f, 16); };
+    raf(function(){ raf(function(){ setTimeout(fn, ms); }); });
+  }
+  root.classList.add('railboot');
+  window.__wkBoot = 'staging';
+  later(function(){
+    applyRail();
+    later(function(){
+      root.classList.remove('railboot');
+      window.__wkBoot = 'staged';
+      railMask();
+    }, 120);
+  }, 150);
 })();
 window.addEventListener('resize', function(){ applyRail(); if(curSession() === 'WK') renderDisp(); });
 window.addEventListener('orientationchange', function(){ setTimeout(function(){ applyRail(); if(curSession() === 'WK') renderDisp(); }, 300); });
@@ -3062,15 +3070,6 @@ function selfUpdate(){
     var m2 = html.match(/id="buildv">([^<]+)</);
     if(!m2 || m2[1] === BUILD) return;
     try { sessionStorage.setItem(flag, '1'); } catch(e){}
-    // clock-strip mode needs a REAL navigation: a document.write swap leaves
-    // iOS clipping the page at the layout viewport (seen on device, .d/.f).
-    // The cache-busted URL goes network-first through sw.js; the flag above
-    // stops a loop if the old build somehow comes back.
-    if(document.documentElement.classList.contains('railx')){
-      try { sessionStorage.setItem('wk.renav.' + m2[1], '1'); } catch(e){}
-      location.replace(location.pathname + '?v=' + encodeURIComponent(m2[1]));
-      return;
-    }
     window.__wkSwap = 1;
     document.open();
     document.write(html);
