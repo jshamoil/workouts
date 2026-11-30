@@ -35,6 +35,24 @@ muscles, rest targets).
   (Josh's spec, 8/31), same rule in the Goals card and the recomp chart; an empty
   window falls back to the single latest reading labeled with its date — never widen
   silently.
+- **iPhone Duo postures (11/30)**: Josh's phone is a foldable. Measured from his
+  screenshots (Apple publishes no point sizes): closed ≈ 375×678pt, open portrait
+  ≈ 626×890pt with a ~76pt top inset and the status cluster top-right, open landscape
+  ≈ 810×626pt. **iOS keeps a home-screen web app OUT of the system clock strip** (right
+  edge when closed and in open landscape) — `viewport-fit=cover` does not reach it, so
+  never design into it. All of it is plain CSS media queries near the `footer` rule:
+  `max-height:720px` folds the tab row while a session is RUNNING (`.bar.insess`, set in
+  `updFinish` = started and not yet banked today) behind the `#tabtog` chip in the brand
+  row (`setTabsOpen`; `select()` re-folds and clears it for the Log view);
+  `max-width:400px` hides the header sparkline and tightens the brand row;
+  `min-width:600px` splits an open card with a pure-CSS grid on `.ex-bd` (every child
+  column 1, `table.log` column 2 spanning all rows, the trailing `1fr` row absorbs the
+  table's extra height — no DOM wrappers, so `bindRows`/`injectSetg`/notes are untouched);
+  `min-width:760px` flows the Log tab in two columns; `min-width:600px` + portrait lifts
+  the brand row into the top inset beside the status cluster (the `*9999` min/max switch
+  only fires for insets ≥60pt, ordinary phones keep plain padding). Headless Chromium has
+  no safe-area inset — test by swapping `env(safe-area-inset-top)` for a CSS variable in
+  the served copy.
 - **Blank means unrecorded, never zero** (Josh's rule, 2026-08-11). Untouched
   inputs — effort, elbow, energy, weights — are omitted from the log, the webhook
   payload, and Airtable, and no reader (app, automation, either Claude) may infer
