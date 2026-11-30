@@ -53,14 +53,21 @@ muscles, rest targets).
   only fires for insets ≥60pt, ordinary phones keep plain padding). Headless Chromium has
   no safe-area inset — test by swapping `env(safe-area-inset-top)` for a CSS variable in
   the served copy.
-  **Clock-strip experiment (11/30.b, unconfirmed on device)**: Josh's screenshots show
-  the scroll indicator at the screen's far edge, so the web view spans the strip and
-  iOS only insets the page. Log tab → Display card has an off-by-default switch
-  (`workouts.ui` localStorage key, deliberately outside `state`) that sets `html.railx`:
-  body widened by `screen` minus `innerWidth` (only 40–140pt gaps count), `touch-action:
-  pan-y`, header children kept left of the strip with a min-height covering the
-  camera/clock. The card also prints screen/app/inset numbers for diagnosis. If it works
-  on the phone make it the default; if iOS clips the overflow, remove it.
+  **Clock-strip mode (11/30.b/.c, switch in Log tab → Display, off by default)**:
+  confirmed on Josh's phone — the web view spans the strip, the layout viewport does
+  not (screen 457×678, app 373×678, `safe-area-inset-right` 0), and ROOT content that
+  overflows the viewport paints in the strip. `html.railx` widens `body` by `screen`
+  minus `innerWidth` (40–140pt gaps only; preference in the `workouts.ui` localStorage
+  key, deliberately outside `state`). Device-proven rules: (1) the sticky header's layer
+  is CLIPPED at the layout viewport, so its children keep a strip-wide right margin and
+  `#railmask` (plain absolutely-positioned root content, moved in the scroll handler)
+  hides cards sliding past beside the header and under the camera/clock; (2) the page
+  becomes horizontally scrollable — `touch-action:pan-y` stops pans, the scroll handler
+  snaps `pageXOffset` back to 0, and **never call `scrollIntoView`** (it drags the page
+  sideways; use `scrollToEl`); (3) text inputs must end inside the layout viewport or
+  iOS shoves the page sideways on focus — the tick column absorbs the strip, setup and
+  note inputs keep a right margin. Fixed-position bits (toast, rest pill, confirm
+  dialog) stay within the 373pt viewport. The Display card prints the live numbers.
 - **Blank means unrecorded, never zero** (Josh's rule, 2026-08-11). Untouched
   inputs — effort, elbow, energy, weights — are omitted from the log, the webhook
   payload, and Airtable, and no reader (app, automation, either Claude) may infer

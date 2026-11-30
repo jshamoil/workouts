@@ -379,8 +379,23 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-
    Off by default: if iOS clips the overflow, cards would be cut off. */
 html.railx{touch-action:pan-y}
 html.railx body{width:calc(100% + var(--rail,0px))}
-html.railx .bar{min-height:var(--railh,0px)}
+/* confirmed on device (.b): root content paints in the strip, but the sticky
+   header's layer is clipped at the layout viewport — so its children stay
+   inside it, and #railmask (plain root content, moved on scroll) hides the
+   cards that would otherwise slide past beside the header and under the clock */
 html.railx .bar > *{margin-right:var(--rail,0px)}
+html.railx .savestat{width:auto}
+#railmask{display:none;position:absolute;left:100%;top:0;width:var(--rail,0px);background:var(--bg);
+ border-bottom:1px solid var(--line);z-index:19;pointer-events:none}
+html.railx #railmask{display:block}
+/* text inputs stay inside the layout viewport: iOS scrolls a focused field
+   out from under the strip, which would shove the page sideways. The tick
+   column soaks up most of the strip instead. */
+html.railx .log thead th:last-child{width:calc(var(--rail,0px) - 6px)}
+@media(max-width:599px){
+ html.railx .setg{margin-right:calc(14px + var(--rail,0px))}
+ html.railx .notebox{margin-right:var(--rail,0px)}
+}
 #dispdiag button{appearance:none;background:var(--surf2);border:1px solid var(--line);border-radius:4px;color:var(--ink);
  font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:11px 14px;cursor:pointer;margin:2px 0 8px}
 #dispdiag button.on{border-color:#2F5C41;color:#8FD3A6}
@@ -1502,7 +1517,7 @@ footer b{color:var(--ink);font-weight:500}
 </div></section><section role="tabpanel" id="s-AR" aria-labelledby="t-AR" class="pane" hidden><p class="pane-hd">0 movements · run in order<span data-saved class="saved"></span></p><p class="armnote" id="armnote" hidden></p></section><section role="tabpanel" id="s-WK" aria-label="Log" class="pane" hidden><div class="wkcard" id="goalwrap" hidden><h3>Goal</h3><div id="goalcard"></div></div><div class="wkcard"><h3>Muscle coverage · trailing 7 days</h3><div id="heatmap"></div><p class="wk-legend"><i class="lg lg-low"></i>under 8 sets <i class="lg lg-ok"></i>8–20 <i class="lg lg-hi"></i>20+</p></div><div class="wkcard"><h3>Consistency · last 8 weeks</h3><div id="cal"></div><p id="streak" class="wk-sub"></p><p class="wk-sub">tap a lit day for the full session</p></div><div class="wkcard" id="dayd" hidden><h3 id="dayd-h">Session detail</h3><div id="dayd-b"></div></div><div class="wkcard"><h3>Recomposition</h3><div id="recomp"></div></div><div class="wkcard"><h3>Bodyweight</h3><div id="bwcard"></div></div><div class="wkcard"><h3>Sync log · last attempts</h3><div id="synclog"></div></div><div class="wkcard"><h3>Display</h3><div id="dispdiag"></div></div></section></main>
 
 <footer>
-  <div class="ft-bar"><span id="mode">Checking storage…</span><span id="buildv">build 2026-11-30.b</span></div>
+  <div class="ft-bar"><span id="mode">Checking storage…</span><span id="buildv">build 2026-11-30.c</span></div>
   <p class="ft-tip" id="sync" hidden></p>
   <p class="ft-tip" id="syncclear" hidden><u>Already confirmed these landed in Airtable? Tap here to clear the queue.</u></p>
   <p class="ft-tip"><b>Finish</b> banks the session, syncs it to Airtable, and copies your log — paste it to Claude whenever you want the coach.</p>
@@ -1941,20 +1956,53 @@ function railInfo(){
           vv: window.visualViewport ? Math.round(window.visualViewport.width) : 0,
           sa: !!(window.navigator.standalone || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches))};
 }
+var RAILH = 0;   // how far down the strip the system's camera + clock reach
 function applyRail(){
   var root = document.documentElement, info = railInfo();
   // only a strip-sized gap counts; anything else (desktop, odd screen.* values) is a no-op
   var r = (uiGet().rail && info.gap >= 40 && info.gap <= 140) ? info.gap : 0;
   root.classList.toggle('railx', r > 0);
   root.style.setProperty('--rail', r + 'px');
-  root.style.setProperty('--railh', (r ? (info.land ? 100 : 158) : 0) + 'px');
+  RAILH = r ? (info.land ? 100 : 158) : 0;
+  if(r && !document.getElementById('railmask')){
+    var mk = document.createElement('div');
+    mk.id = 'railmask';
+    document.body.appendChild(mk);
+  }
+  if(window.pageXOffset) window.scrollTo(0, window.pageYOffset);
+  railMask();
   return r;
 }
+// keep the mask level with the sticky header (at least as tall as the clock zone)
+function railMask(){
+  var mk = document.getElementById('railmask');
+  if(!mk || !document.documentElement.classList.contains('railx')) return;
+  var bar = document.querySelector('.bar');
+  mk.style.top = (window.pageYOffset || 0) + 'px';
+  mk.style.height = Math.max(bar ? bar.getBoundingClientRect().height : 0, RAILH) + 'px';
+}
+// vertical-only replacement for scrollIntoView, which also drags a
+// wider-than-viewport page sideways (how the .b build got stuck off-centre)
+function scrollToEl(el, nearest){
+  var r = el.getBoundingClientRect(), bar = document.querySelector('.bar');
+  var off = (bar ? bar.getBoundingClientRect().height : 0) + 8;
+  if(nearest && r.top >= off && r.bottom <= window.innerHeight) return;
+  window.scrollTo({top: r.top + (window.pageYOffset || 0) - off, behavior: 'smooth'});
+}
+window.addEventListener('scroll', function(){
+  if(!document.documentElement.classList.contains('railx')) return;
+  if(window.pageXOffset) window.scrollTo(0, window.pageYOffset);
+  railMask();
+}, {passive: true});
+(function(){
+  var bar = document.querySelector('.bar');
+  if(bar && window.ResizeObserver) new ResizeObserver(function(){ railMask(); }).observe(bar);
+})();
 function renderDisp(){
   var el = document.getElementById('dispdiag'); if(!el) return;
   var on = !!uiGet().rail, r = applyRail(), i = railInfo();
   el.innerHTML = '<button type="button" id="railbtn"' + (on ? ' class="on"' : '') + '>Use the clock strip: ' + (on ? 'on' : 'off') + '</button>' +
-    '<p class="wk-sub">experimental \u2014 widens the cards into the strip beside the clock. If cards get cut off on the right, turn it back off.</p>' +
+    '<p class="wk-sub">experimental \u2014 widens the cards into the strip beside the clock. If anything looks cut off or shifted, turn it back off.</p>' +
     '<p class="wk-sub">screen ' + i.sw0 + '\u00d7' + i.sh0 + ' \u00b7 app ' + i.iw + '\u00d7' + i.ih + ' \u00b7 doc ' + i.cw + ' \u00b7 vv ' + i.vv +
     ' \u00b7 gap ' + i.gap + ' \u00b7 strip used ' + r + ' \u00b7 insets ' + i.ins.join('/') + ' \u00b7 ' + (i.sa ? 'home-screen' : 'browser') + '</p>';
   var btn = document.getElementById('railbtn');
@@ -2021,7 +2069,7 @@ if(logBtn) logBtn.addEventListener('click', function(){
   // due dot showing → land the tap on the bodyweight card, not the tab top
   if(toWK && logBtn.classList.contains('due')){
     var bc0 = document.getElementById('bwcard');
-    if(bc0) setTimeout(function(){ bc0.scrollIntoView({behavior: 'smooth', block: 'start'}); }, 60);
+    if(bc0) setTimeout(function(){ scrollToEl(bc0); }, 60);
   }
 });
 function bindTab(t){
@@ -3639,7 +3687,7 @@ function renderDayDetail(d){
   body.innerHTML = h;
   card.dataset.d = d;
   card.hidden = false;
-  card.scrollIntoView({behavior: 'smooth', block: 'nearest'});
+  scrollToEl(card, true);
 }
 document.getElementById('cal').addEventListener('click', function(e){
   var c = e.target.closest ? e.target.closest('i[data-d]') : null;
