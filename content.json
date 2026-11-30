@@ -99,10 +99,10 @@
     "setup": "ANCHOR HEIGHT 21, BOTH UNITS (confirmed). One Ancore per hand, side by side. Step back until there is tension before rep one. Weight is PER HAND — 15 means 15 on each unit.",
     "note": "Well-suited to the Ancore: resistance rises as the cable extends, which peaks the load right at the squeeze - exactly where rear delts want it. No distance adjustment needed.",
     "next": {
-      "w": 15,
+      "w": 10,
       "r": 15,
-      "asof": "2026-10-13",
-      "why": "hold 15/hand"
+      "asof": "2026-11-30",
+      "why": "RESTART after ~5 weeks off — 10/hand"
     },
     "equipment": "TWO Ancores, one per hand, both at height 21 side by side · single handle each",
     "meta": {
@@ -182,10 +182,10 @@
     "setup": "One Ancore at HIP HEIGHT behind you. Face away, working arm trailing behind the body, palm forward, one arm at a time. STEP FORWARD until the cable is tight with the arm hanging back - tension must exist at the bottom.",
     "note": "This exercise exists to load the biceps long head in the STRETCH (arm behind the body). Ancore tension rises as the cable extends, which works against that - so the step-forward distance is doing the work the weight number cannot. Set up so the stretched bottom position already feels loaded. Numbers are actual pounds. Stop 15-20 degrees short of full extension.",
     "next": {
-      "w": 20,
+      "w": 15,
       "r": 15,
-      "asof": "2026-10-22",
-      "why": "hold 20, climb to 15"
+      "asof": "2026-11-30",
+      "why": "RESTART after ~5 weeks off — down from 20"
     },
     "meta": {
       "n": 2
@@ -195,9 +195,9 @@
     "note": "Stop just short of snapping the arm straight. Elbow watch only — no range restriction.",
     "next": {
       "w": 10,
-      "r": 12,
-      "asof": "2026-10-22",
-      "why": "hold 10"
+      "r": 10,
+      "asof": "2026-11-30",
+      "why": "RESTART after ~5 weeks off — same 10s, fewer reps"
     },
     "meta": {
       "n": 2
@@ -357,10 +357,10 @@
       "n": 2
     },
     "next": {
-      "w": 35,
+      "w": 25,
       "r": 21,
-      "asof": "2026-10-22",
-      "why": "hold — set 2 Hard, elbow Fine"
+      "asof": "2026-11-30",
+      "why": "RESTART after ~5 weeks off — ~75% of 35"
     }
   },
   "a21": {
@@ -426,10 +426,10 @@
   },
   "a16": {
     "next": {
-      "w": 25,
+      "w": 20,
       "r": 12,
-      "asof": "2026-10-22",
-      "why": "hold 25 — twinged on set 1; do 2-3 triceps holds before the first set"
+      "asof": "2026-11-30",
+      "why": "RESTART after ~5 weeks off — down from 25; holds first"
     },
     "equipment": "Rack pulley, high · ROTATING V-GRIP (new 9/4)",
     "note": "JOSH’S OWN FIX, 9/26: moving the elbows further back reduced elbow stress on the last set. That is the position from here. It changes the leverage, so expect fewer reps at the same weight at first — set 3 dropped to 7 the day he found it. Rebuild reps at 30 in the new position before adding load. Elbows stay fixed; only the forearms move.",
@@ -443,10 +443,10 @@
   },
   "b11": {
     "next": {
-      "w": 95,
+      "w": 70,
       "r": 10,
-      "asof": "2026-10-13",
-      "why": "step back up from the light return (was 115x7 on 9/23)"
+      "asof": "2026-11-30",
+      "why": "RESTART after ~5 weeks off — ~75% of 95"
     },
     "meta": {
       "lo": 6,
@@ -456,10 +456,10 @@
   },
   "b12": {
     "next": {
-      "w": 30,
+      "w": 20,
       "r": 12,
-      "asof": "2026-10-13",
-      "why": "own 30 for 12 before going back to 40"
+      "asof": "2026-11-30",
+      "why": "RESTART after ~5 weeks off — down from 30"
     },
     "note": "",
     "meta": {
@@ -468,10 +468,10 @@
   },
   "b13": {
     "next": {
-      "w": 25,
+      "w": 20,
       "r": 12,
-      "asof": "2026-10-13",
-      "why": "pressing restart — light, only if the elbow is quiet; holds first"
+      "asof": "2026-11-30",
+      "why": "RESTART after ~5 weeks off — light, only if elbow quiet; holds first"
     },
     "meta": {
       "inc": 5
@@ -481,18 +481,18 @@
   "b14": {
     "note": "",
     "next": {
-      "w": 75,
+      "w": 55,
       "r": 12,
-      "asof": "2026-10-13",
-      "why": "only if the back is fine sitting — torso still, no lean back"
+      "asof": "2026-11-30",
+      "why": "RESTART after ~5 weeks off — ~75% of 75; only if back is fine sitting"
     }
   },
   "b15": {
     "next": {
-      "w": 30,
+      "w": 20,
       "r": 10,
-      "asof": "2026-10-22",
-      "why": "25x12 was Easy — up 5"
+      "asof": "2026-11-30",
+      "why": "RESTART after ~5 weeks off — down from 30"
     },
     "meta": {
       "n": 3,
@@ -502,10 +502,10 @@
   },
   "b19": {
     "next": {
-      "w": 20,
+      "w": 15,
       "r": 12,
-      "asof": "2026-10-22",
-      "why": "25 fell to 8 and 6 (Max) — drop to 20, rebuild reps"
+      "asof": "2026-11-30",
+      "why": "RESTART after ~5 weeks off — down from 20"
     },
     "meta": {
       "n": 2,
@@ -688,10 +688,10 @@
       ]
     },
     "next": {
-      "w": 25,
-      "r": 40,
-      "asof": "2026-10-13",
-      "why": "add time first: 40 sec. Tell coach if 25 felt easy"
+      "w": 20,
+      "r": 30,
+      "asof": "2026-11-30",
+      "why": "RESTART after ~5 weeks off — easy holds; tendons detrain too"
     }
   },
   "a29": {
@@ -772,10 +772,10 @@
       ]
     },
     "next": {
-      "w": 25,
+      "w": 20,
       "r": 30,
-      "asof": "2026-10-22",
-      "why": "warm-up — 25 for 30 sec"
+      "asof": "2026-11-30",
+      "why": "RESTART after ~5 weeks off — warm-up holds"
     }
   },
   "_arms": {
