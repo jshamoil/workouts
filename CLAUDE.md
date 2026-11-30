@@ -54,8 +54,11 @@ muscles, rest targets).
   only fires for insets ≥60pt, ordinary phones keep plain padding). Headless Chromium has
   no safe-area inset — test by swapping `env(safe-area-inset-top)` for a CSS variable in
   the served copy.
-  **Clock-strip mode (11/30.b–.d; on by default for the home-screen app since .d,
-  switch in Log tab → Display)**:
+  **Clock-strip mode — EXPERIMENTAL AND OFF BY DEFAULT since 11/30.i (switch in Log
+  tab → Display, preference field `rail2`; the old `rail` field is ignored). It is NOT
+  reliable: across .b–.h some launches paint the strip and others clip the page at the
+  layout viewport for the whole session, and no cause is proven. Do not turn it back on
+  by default without a launch-after-launch confirmation from Josh.** What is known:
   confirmed on Josh's phone — the web view spans the strip, the layout viewport does
   not (screen 457×678, app 373×678, `safe-area-inset-right` 0), and ROOT content that
   overflows the viewport paints in the strip. `html.railx` widens `body` by `screen`
@@ -73,16 +76,14 @@ muscles, rest targets).
   strip with the tick kept at its left; the strip half of each set row shows last time's
   matching set (`data-last` stamped in `renderPrev`, drawn by CSS only in strip mode);
   setup and note inputs keep a right margin; the mask is exactly the header's height;
-  (4) **strip painting is latched at first render** (best reading of builds .b–.g, not
-  yet proven): a page that is already wide AND tall on its first render stays clipped
-  at the layout viewport for its whole life (every launch with a session already
-  running), while one that first renders short, or is widened later, keeps the strip
-  (launches on a pre-start page; the .b manual toggle). So `html.railx` is never set at
-  parse time: the STAGED START hides `main`/`footer` (`html.railboot`, header only =
-  short), widens two frames later, then reveals the content. Two wrong theories on the
-  way, both reverted: `scrollbar-width:none` (.d) and the `document.write` update swap
-  (.g briefly navigated instead). The Display readout shows scroll width,
-  `loaded`/`swapped` and the start mode. Fixed-position bits (toast, rest pill, confirm
+  (4) **the unsolved part**: a clipped session shows document scroll width 457 and
+  `strip used 84`, i.e. the layout IS wide and only the painting stops at 373. Three
+  theories were shipped and disproved on device: `scrollbar-width:none` (.d), the
+  `document.write` update swap (.g), and "first render wide and tall" (.h — whose
+  staged start never ran, because `innerWidth` is wrong at parse time on the phone and
+  the wide layout is really applied by a later `resize`). The switch now uses a staged
+  start that waits for `load` before reading the gap, and the Display readout prints
+  scroll width, start mode, first `innerWidth` and resize count for the next attempt. Fixed-position bits (toast, rest pill, confirm
   dialog) stay within the 373pt viewport. The Display card prints the live numbers.
 - **Blank means unrecorded, never zero** (Josh's rule, 2026-08-11). Untouched
   inputs — effort, elbow, energy, weights — are omitted from the log, the webhook
