@@ -53,6 +53,14 @@ muscles, rest targets).
   only fires for insets ≥60pt, ordinary phones keep plain padding). Headless Chromium has
   no safe-area inset — test by swapping `env(safe-area-inset-top)` for a CSS variable in
   the served copy.
+  **Clock-strip experiment (11/30.b, unconfirmed on device)**: Josh's screenshots show
+  the scroll indicator at the screen's far edge, so the web view spans the strip and
+  iOS only insets the page. Log tab → Display card has an off-by-default switch
+  (`workouts.ui` localStorage key, deliberately outside `state`) that sets `html.railx`:
+  body widened by `screen` minus `innerWidth` (only 40–140pt gaps count), `touch-action:
+  pan-y`, header children kept left of the strip with a min-height covering the
+  camera/clock. The card also prints screen/app/inset numbers for diagnosis. If it works
+  on the phone make it the default; if iOS clips the overflow, remove it.
 - **Blank means unrecorded, never zero** (Josh's rule, 2026-08-11). Untouched
   inputs — effort, elbow, energy, weights — are omitted from the log, the webhook
   payload, and Airtable, and no reader (app, automation, either Claude) may infer

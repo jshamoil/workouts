@@ -371,6 +371,19 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-
  #logbtn{padding:7px 9px;letter-spacing:.08em}
 }
 #rotline .pend{white-space:nowrap}
+/* EXPERIMENT (11/30.b): the app's scroll view spans the whole screen but iOS
+   lays the page out left of the clock strip. With the Display switch on, the
+   body is made wider than the viewport by the strip's width so cards spill
+   into it; the sticky header keeps its own contents left of the strip (the
+   camera and clock live at its top) and stays tall enough to cover them.
+   Off by default: if iOS clips the overflow, cards would be cut off. */
+html.railx{touch-action:pan-y}
+html.railx body{width:calc(100% + var(--rail,0px))}
+html.railx .bar{min-height:var(--railh,0px)}
+html.railx .bar > *{margin-right:var(--rail,0px)}
+#dispdiag button{appearance:none;background:var(--surf2);border:1px solid var(--line);border-radius:4px;color:var(--ink);
+ font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:11px 14px;cursor:pointer;margin:2px 0 8px}
+#dispdiag button.on{border-color:#2F5C41;color:#8FD3A6}
 /* wide: an open card splits — info and notes left, the set table right.
    Pure CSS on the existing children; the last 1fr row soaks up the table's
    extra height so the left stack never gets stretched apart */
@@ -1486,10 +1499,10 @@ footer b{color:var(--ink);font-weight:500}
        <dt>Execute</dt><dd>Bend sideways toward the floor under control, then raise back up to a straight line — stop there, no over-bending past straight. Do the weaker side first, match reps on the stronger side. Hold a plate at your chest once bodyweight is easy.</dd></dl>
    <div class="note"><span class="tag">Note</span><p>This is the lateral trunk work nothing else in the program covers — quadratus lumborum and obliques. Keep it smooth and slow; it is a control exercise, not a max-effort one.</p></div>
  </div>
-</div></section><section role="tabpanel" id="s-AR" aria-labelledby="t-AR" class="pane" hidden><p class="pane-hd">0 movements · run in order<span data-saved class="saved"></span></p><p class="armnote" id="armnote" hidden></p></section><section role="tabpanel" id="s-WK" aria-label="Log" class="pane" hidden><div class="wkcard" id="goalwrap" hidden><h3>Goal</h3><div id="goalcard"></div></div><div class="wkcard"><h3>Muscle coverage · trailing 7 days</h3><div id="heatmap"></div><p class="wk-legend"><i class="lg lg-low"></i>under 8 sets <i class="lg lg-ok"></i>8–20 <i class="lg lg-hi"></i>20+</p></div><div class="wkcard"><h3>Consistency · last 8 weeks</h3><div id="cal"></div><p id="streak" class="wk-sub"></p><p class="wk-sub">tap a lit day for the full session</p></div><div class="wkcard" id="dayd" hidden><h3 id="dayd-h">Session detail</h3><div id="dayd-b"></div></div><div class="wkcard"><h3>Recomposition</h3><div id="recomp"></div></div><div class="wkcard"><h3>Bodyweight</h3><div id="bwcard"></div></div><div class="wkcard"><h3>Sync log · last attempts</h3><div id="synclog"></div></div></section></main>
+</div></section><section role="tabpanel" id="s-AR" aria-labelledby="t-AR" class="pane" hidden><p class="pane-hd">0 movements · run in order<span data-saved class="saved"></span></p><p class="armnote" id="armnote" hidden></p></section><section role="tabpanel" id="s-WK" aria-label="Log" class="pane" hidden><div class="wkcard" id="goalwrap" hidden><h3>Goal</h3><div id="goalcard"></div></div><div class="wkcard"><h3>Muscle coverage · trailing 7 days</h3><div id="heatmap"></div><p class="wk-legend"><i class="lg lg-low"></i>under 8 sets <i class="lg lg-ok"></i>8–20 <i class="lg lg-hi"></i>20+</p></div><div class="wkcard"><h3>Consistency · last 8 weeks</h3><div id="cal"></div><p id="streak" class="wk-sub"></p><p class="wk-sub">tap a lit day for the full session</p></div><div class="wkcard" id="dayd" hidden><h3 id="dayd-h">Session detail</h3><div id="dayd-b"></div></div><div class="wkcard"><h3>Recomposition</h3><div id="recomp"></div></div><div class="wkcard"><h3>Bodyweight</h3><div id="bwcard"></div></div><div class="wkcard"><h3>Sync log · last attempts</h3><div id="synclog"></div></div><div class="wkcard"><h3>Display</h3><div id="dispdiag"></div></div></section></main>
 
 <footer>
-  <div class="ft-bar"><span id="mode">Checking storage…</span><span id="buildv">build 2026-11-30.a</span></div>
+  <div class="ft-bar"><span id="mode">Checking storage…</span><span id="buildv">build 2026-11-30.b</span></div>
   <p class="ft-tip" id="sync" hidden></p>
   <p class="ft-tip" id="syncclear" hidden><u>Already confirmed these landed in Airtable? Tap here to clear the queue.</u></p>
   <p class="ft-tip"><b>Finish</b> banks the session, syncs it to Airtable, and copies your log — paste it to Claude whenever you want the coach.</p>
@@ -1902,6 +1915,57 @@ function showUndo(on){
   if(on && snapshot) b.textContent = 'Undo ' + snapshot.label;
 }
 
+// ---- clock-strip experiment + screen readout (11/30.b) ----
+// device-only UI preference, kept OUT of state (its own localStorage key) so
+// it never rides the sync payload or the state whitelist
+var UIKEY = 'workouts.ui';
+function uiGet(){ try { return JSON.parse(window.localStorage.getItem(UIKEY) || '{}') || {}; } catch(e){ return {}; } }
+function uiSet(o){ try { window.localStorage.setItem(UIKEY, JSON.stringify(o)); } catch(e){} }
+function railInfo(){
+  var iw = window.innerWidth, ih = window.innerHeight, land = iw > ih;
+  var sw0 = (window.screen && screen.width) || iw, sh0 = (window.screen && screen.height) || ih;
+  // iOS reports screen.* in portrait terms whatever the rotation
+  var sw = land ? Math.max(sw0, sh0) : Math.min(sw0, sh0);
+  var ins = [0, 0, 0, 0];
+  try {
+    var pr = document.createElement('div');
+    pr.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';
+    document.body.appendChild(pr);
+    var cs = getComputedStyle(pr);
+    ins = [cs.paddingTop, cs.paddingRight, cs.paddingBottom, cs.paddingLeft].map(function(v){ return Math.round(parseFloat(v) || 0); });
+    document.body.removeChild(pr);
+  } catch(e){}
+  var gap = Math.round(sw - iw);
+  return {iw: iw, ih: ih, sw0: sw0, sh0: sh0, land: land, ins: ins, gap: gap,
+          cw: document.documentElement.clientWidth,
+          vv: window.visualViewport ? Math.round(window.visualViewport.width) : 0,
+          sa: !!(window.navigator.standalone || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches))};
+}
+function applyRail(){
+  var root = document.documentElement, info = railInfo();
+  // only a strip-sized gap counts; anything else (desktop, odd screen.* values) is a no-op
+  var r = (uiGet().rail && info.gap >= 40 && info.gap <= 140) ? info.gap : 0;
+  root.classList.toggle('railx', r > 0);
+  root.style.setProperty('--rail', r + 'px');
+  root.style.setProperty('--railh', (r ? (info.land ? 100 : 158) : 0) + 'px');
+  return r;
+}
+function renderDisp(){
+  var el = document.getElementById('dispdiag'); if(!el) return;
+  var on = !!uiGet().rail, r = applyRail(), i = railInfo();
+  el.innerHTML = '<button type="button" id="railbtn"' + (on ? ' class="on"' : '') + '>Use the clock strip: ' + (on ? 'on' : 'off') + '</button>' +
+    '<p class="wk-sub">experimental \u2014 widens the cards into the strip beside the clock. If cards get cut off on the right, turn it back off.</p>' +
+    '<p class="wk-sub">screen ' + i.sw0 + '\u00d7' + i.sh0 + ' \u00b7 app ' + i.iw + '\u00d7' + i.ih + ' \u00b7 doc ' + i.cw + ' \u00b7 vv ' + i.vv +
+    ' \u00b7 gap ' + i.gap + ' \u00b7 strip used ' + r + ' \u00b7 insets ' + i.ins.join('/') + ' \u00b7 ' + (i.sa ? 'home-screen' : 'browser') + '</p>';
+  var btn = document.getElementById('railbtn');
+  if(btn) btn.addEventListener('click', function(){
+    var u = uiGet(); u.rail = u.rail ? 0 : 1; uiSet(u);
+    renderDisp();
+  });
+}
+applyRail();
+window.addEventListener('resize', function(){ applyRail(); if(curSession() === 'WK') renderDisp(); });
+window.addEventListener('orientationchange', function(){ setTimeout(function(){ applyRail(); if(curSession() === 'WK') renderDisp(); }, 300); });
 function setTabsOpen(on){
   var bar = document.querySelector('.bar'), chip = document.getElementById('tabtog');
   if(bar) bar.classList.toggle('tabsopen', !!on);
@@ -3749,6 +3813,7 @@ function renderWeek(){
         (lastBc[2] ? lastBc[2] + '% bf' : '') + (lastBc[2] && lastBc[3] ? ' \u00b7 ' : '') +
         (lastBc[3] ? lastBc[3] + ' lb lean' : '') + '</p>' : '');
   }
+  renderDisp();
   var sl = document.getElementById('synclog');
   if(sl){
     var rowsL = (state.synclog || []).slice(-12).reverse();
