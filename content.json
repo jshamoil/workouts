@@ -174,8 +174,8 @@
     "next": {
       "w": 20,
       "r": 12,
-      "asof": "2026-11-30",
-      "why": "RESTART — down from 30"
+      "asof": "2026-12-02",
+      "why": "hold — set 3 was Hard"
     }
   },
   "a19": {
@@ -375,10 +375,10 @@
   },
   "a11": {
     "next": {
-      "w": 35,
-      "r": 10,
-      "asof": "2026-11-30",
-      "why": "RESTART — ~75% of 10/27 (45). Stop 2-3 reps short of failure; ramp warm-up"
+      "w": 40,
+      "r": 12,
+      "asof": "2026-12-02",
+      "why": "35 went 15/14/14 — up 5"
     },
     "meta": {
       "inc": 5
@@ -388,9 +388,9 @@
   "a12": {
     "next": {
       "w": 30,
-      "r": 10,
-      "asof": "2026-11-30",
-      "why": "RESTART — ~75% of 10/27 (40)"
+      "r": 12,
+      "asof": "2026-12-02",
+      "why": "30 went 15/12/10 — hold, aim 12+ on all three"
     },
     "meta": {
       "inc": 5
@@ -661,9 +661,9 @@
     },
     "next": {
       "w": 20,
-      "r": 30,
-      "asof": "2026-11-30",
-      "why": "RESTART after ~5 weeks off (COVID) — tendons detrain too; easy holds"
+      "r": 40,
+      "asof": "2026-12-02",
+      "why": "12/1 did 40/40/35/30/30 at 20 — aim 40 on all five"
     }
   },
   "b1a": {
