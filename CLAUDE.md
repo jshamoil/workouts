@@ -86,11 +86,15 @@ muscles, rest targets).
   the measured `--shown` / `--fixw`, because browsers disagree on the fixed box.
   (7) upright only: landscape keeps iOS's own layout until the strip side is known.
   (8) **leaving the widened layout is a fresh load, never an in-place tag restore**
-  (12/1.a). After build .k Josh opened the phone mid-session and the sticky header was
-  gone entirely (cards ran up under the clock; no way to Finish or reach Log). Chromium
-  does not reproduce it and no WebKit browser exists in these sessions, so the cause is
+  (12/1.a). On build .k, phone open: the header was at the top of the page but scrolled
+  away with it (Josh: "Header is there if I scroll all the way up"), and in the same
+  screenshot the fixed rest pill sat ~237pt above where `bottom:70px` puts it — the same
+  distance the page was scrolled. So BOTH pinned things (sticky header, fixed pill) were
+  stuck to the page: iOS's layout viewport had stopped following the scroll. Chromium
+  does not reproduce it and no WebKit browser exists in these sessions, so the trigger is
   NOT proven; the in-place restore of the tag on unfold was the only iOS-specific step
-  that had changed. `applyRail` now waits 400ms for the reading to hold, then
+  that had changed. (That screenshot also shows the open-portrait page is about
+  680×967 CSS px, from the 30px tick circle — not the 626×890 assumed earlier.) `applyRail` now waits 400ms for the reading to hold, then
   `railLeave()` saves state, stashes tab / open cards / scroll in sessionStorage
   (`wk.railkeep`) and reloads; `railRestoreAfterReload()` puts them back at the end of
   boot. `wk.railreload` stops loops (one reload per 5s, else the in-place restore
