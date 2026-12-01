@@ -1531,10 +1531,11 @@ footer b{color:var(--ink);font-weight:500}
 </div></section><section role="tabpanel" id="s-AR" aria-labelledby="t-AR" class="pane" hidden><p class="pane-hd">0 movements · run in order<span data-saved class="saved"></span></p><p class="armnote" id="armnote" hidden></p></section><section role="tabpanel" id="s-WK" aria-label="Log" class="pane" hidden><div class="wkcard" id="goalwrap" hidden><h3>Goal</h3><div id="goalcard"></div></div><div class="wkcard"><h3>Muscle coverage · trailing 7 days</h3><div id="heatmap"></div><p class="wk-legend"><i class="lg lg-low"></i>under 8 sets <i class="lg lg-ok"></i>8–20 <i class="lg lg-hi"></i>20+</p></div><div class="wkcard"><h3>Consistency · last 8 weeks</h3><div id="cal"></div><p id="streak" class="wk-sub"></p><p class="wk-sub">tap a lit day for the full session</p></div><div class="wkcard" id="dayd" hidden><h3 id="dayd-h">Session detail</h3><div id="dayd-b"></div></div><div class="wkcard"><h3>Recomposition</h3><div id="recomp"></div></div><div class="wkcard"><h3>Bodyweight</h3><div id="bwcard"></div></div><div class="wkcard"><h3>Sync log · last attempts</h3><div id="synclog"></div></div><div class="wkcard"><h3>Display</h3><div id="dispdiag"></div></div></section></main>
 
 <footer>
-  <div class="ft-bar"><span id="mode">Checking storage…</span><span id="buildv">build 2026-11-30.k</span></div>
+  <div class="ft-bar"><span id="mode">Checking storage…</span><span id="buildv">build 2026-12-01.a</span></div>
   <p class="ft-tip" id="sync" hidden></p>
   <p class="ft-tip" id="syncclear" hidden><u>Already confirmed these landed in Airtable? Tap here to clear the queue.</u></p>
   <p class="ft-tip"><b>Finish</b> banks the session, syncs it to Airtable, and copies your log — paste it to Claude whenever you want the coach.</p>
+  <p class="ft-tip" id="diagline" style="font-family:var(--mono);font-size:9.5px;line-height:1.5;opacity:.5;margin-top:12px;overflow-wrap:anywhere"></p>
 </footer>
 
 <script>
@@ -1973,7 +1974,7 @@ function uiGet(){ try { return JSON.parse(window.localStorage.getItem(UIKEY) || 
 function uiSet(o){ try { window.localStorage.setItem(UIKEY, JSON.stringify(o)); } catch(e){} }
 var VP_META = document.querySelector('meta[name="viewport"]');
 var VP_ORIG = VP_META ? VP_META.getAttribute('content') : '';
-var RAIL_NOW = 0, RAIL_H = {}, RAIL_WRITES = [], RAIL_OFF = '', RAIL_TOUCH = false, RAIL_T = 0;
+var RAIL_NOW = 0, RAIL_H = {}, RAIL_WRITES = [], RAIL_OFF = '', RAIL_TOUCH = false, RAIL_T = 0, RAIL_LV = 0;
 var IW0 = window.innerWidth, RESIZES = 0;
 function shownWidth(){
   var v = window.visualViewport;
@@ -2017,6 +2018,20 @@ function applyRail(){
   var root = document.documentElement;
   if(document.visibilityState === 'hidden') return RAIL_NOW;
   var t = railTarget();
+  clearTimeout(RAIL_LV);
+  if(!t && RAIL_NOW > 0 && !RAIL_OFF){
+    // Leaving the widened layout (phone unfolded, or the switch turned off).
+    // On Josh's phone (12/1) the header vanished once the phone was opened
+    // after a closed, widened start: putting the tag back in place left iOS
+    // in a state Chromium cannot reproduce. So the page is loaded afresh
+    // instead, exactly as if the app had been opened in that posture. The
+    // reading has to hold for a moment first (a turn or the app switcher
+    // passes through odd sizes).
+    RAIL_LV = setTimeout(function(){
+      if(document.visibilityState !== 'hidden' && !railTarget()) railLeave();
+    }, 400);
+    return RAIL_NOW;
+  }
   if(t) setViewport('width=' + t.full + ',height=' + t.h + ',initial-scale=1,minimum-scale=1,maximum-scale=1,viewport-fit=cover');
   else setViewport(VP_ORIG);
   if(RAIL_OFF) t = null;
@@ -2042,6 +2057,58 @@ function applyRail(){
   holdX();
   return RAIL_NOW;
 }
+function railLeave(){
+  var root = document.documentElement, now = Date.now(), last = 0;
+  setViewport(VP_ORIG);
+  RAIL_NOW = 0;
+  root.classList.remove('railx');
+  root.style.setProperty('--rail', '0px');
+  try { last = +window.sessionStorage.getItem('wk.railreload') || 0; } catch(e){}
+  if(now - last < 5000) return;        // never loop: the in-place restore stands
+  try {
+    window.sessionStorage.setItem('wk.railreload', String(now));
+    window.sessionStorage.setItem('wk.railkeep', JSON.stringify({t: now, y: window.pageYOffset || 0, tab: curSession(),
+      open: [].slice.call(document.querySelectorAll('.ex.open')).map(function(e){ return e.dataset.ex; })}));
+  } catch(e){ return; }
+  var done = false, go = function(){ if(done) return; done = true; window.location.reload(); };
+  clearTimeout(saveT);
+  try { store.save(state).then(go, go); } catch(e){ go(); }
+  setTimeout(go, 800);
+}
+// after that reload: same tab, same open cards, same place
+function railRestoreAfterReload(){
+  var k = null;
+  try { k = JSON.parse(window.sessionStorage.getItem('wk.railkeep') || 'null'); window.sessionStorage.removeItem('wk.railkeep'); } catch(e){}
+  if(!k || Date.now() - (k.t || 0) > 15000) return;
+  if(k.tab && (k.tab === 'WK' || document.getElementById('s-' + k.tab))) select(k.tab);
+  (k.open || []).forEach(function(id){ var ex = exEl(id); if(ex && !ex.classList.contains('open')) setOpen(ex, true, false); });
+  setTimeout(function(){ window.scrollTo(0, k.y || 0); }, 80);
+}
+// one line of layout facts in the footer, reachable by scrolling even when
+// the header is not (12/1: the header was the only way to the Display card)
+function renderDiag(){
+  var el = document.getElementById('diagline'); if(!el) return;
+  var bar = document.querySelector('.bar'), r = bar ? bar.getBoundingClientRect() : null, v = window.visualViewport, de = document.documentElement;
+  var o = (window.screen && screen.orientation && screen.orientation.type) || '?', rl = 0;
+  try { rl = +window.sessionStorage.getItem('wk.railreload') ? 1 : 0; } catch(e){}
+  el.textContent = 'layout \u00b7 header ' + (r ? Math.round(r.top) + '\u2192' + Math.round(r.bottom) + ' ' + getComputedStyle(bar).position : 'none') +
+    ' \u00b7 y ' + Math.round(window.pageYOffset || 0) +
+    ' \u00b7 shown ' + (v ? Math.round(v.width) + '\u00d7' + Math.round(v.height) + '@' + (+v.scale).toFixed(2) + ' +' + Math.round(v.offsetLeft) + ',' + Math.round(v.offsetTop) : '?') +
+    ' \u00b7 inner ' + window.innerWidth + '\u00d7' + window.innerHeight + ' \u00b7 doc ' + de.clientWidth + '\u00d7' + de.clientHeight +
+    ' \u00b7 screen ' + (window.screen ? screen.width + '\u00d7' + screen.height : '?') + ' ' + o +
+    ' \u00b7 strip ' + RAIL_NOW + (RAIL_OFF ? ' off' : '') + ' \u00b7 writes ' + RAIL_WRITES.length + ' \u00b7 reloaded ' + rl +
+    ' \u00b7 tag ' + (VP_META ? VP_META.getAttribute('content').replace(/,initial-scale.*$/, '') : 'none');
+}
+(function(){
+  var dt = 0;
+  function soon(){ clearTimeout(dt); dt = setTimeout(renderDiag, 350); }
+  window.addEventListener('scroll', soon, {passive: true});
+  window.addEventListener('resize', soon);
+  window.addEventListener('load', soon);
+  document.addEventListener('visibilitychange', soon);
+  if(window.visualViewport){ window.visualViewport.addEventListener('resize', soon); window.visualViewport.addEventListener('scroll', soon); }
+  setTimeout(renderDiag, 1200);
+})();
 // keep the mask exactly level with the sticky header
 function railMask(){
   var mk = document.getElementById('railmask');
@@ -4151,6 +4218,7 @@ store.load().then(function(saved){
   updateWeighDot();  // again after the bw merge — applyContent ran before it
   renderRot();
   select(nextSession());
+  railRestoreAfterReload();
   store.save(state).then(function(ok){
     setSaveStat(ok ? 'ok' : 'bad', ok ? 'Saved' : 'NOT SAVED \u2014 use Copy log');
   });

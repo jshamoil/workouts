@@ -85,6 +85,19 @@ muscles, rest targets).
   inputs keep a right margin. Fixed pieces (toast, rest pill, dialog) are positioned from
   the measured `--shown` / `--fixw`, because browsers disagree on the fixed box.
   (7) upright only: landscape keeps iOS's own layout until the strip side is known.
+  (8) **leaving the widened layout is a fresh load, never an in-place tag restore**
+  (12/1.a). After build .k Josh opened the phone mid-session and the sticky header was
+  gone entirely (cards ran up under the clock; no way to Finish or reach Log). Chromium
+  does not reproduce it and no WebKit browser exists in these sessions, so the cause is
+  NOT proven; the in-place restore of the tag on unfold was the only iOS-specific step
+  that had changed. `applyRail` now waits 400ms for the reading to hold, then
+  `railLeave()` saves state, stashes tab / open cards / scroll in sessionStorage
+  (`wk.railkeep`) and reloads; `railRestoreAfterReload()` puts them back at the end of
+  boot. `wk.railreload` stops loops (one reload per 5s, else the in-place restore
+  stands). Folding again widens in place, as every closed launch does.
+  (9) `#diagline` in the footer prints header position, scroll, visual viewport, screen,
+  orientation type, strip state and tag — reachable by scrolling when the header is not.
+  Ask for a screenshot of it before theorising about any layout report.
   History, so nobody repeats it: builds .b–.j used a weaker trick (a device-width viewport
   with the body pushed wider, no `minimum-scale`), which painted the strip on some
   launches and clipped it on others; three guessed causes were shipped and disproved
