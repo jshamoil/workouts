@@ -45,6 +45,17 @@ muscles, rest targets).
   `max-height:720px` folds the tab row while a session is RUNNING (`.bar.insess`, set in
   `updFinish` = started and not yet banked today) behind the `#tabtog` chip in the brand
   row (`setTabsOpen`; `select()` re-folds and clears it for the Log view);
+  **on EVERY screen the tab row also folds once the page is scrolled (12/1.b, Josh: "by
+  header I meant the tab row. That should hide no matter how the screen is... On
+  scrolling")**: `tabShy()` adds `.bar.tabshy` past 60px and drops it under 16px; the
+  chip shows while folded (labelled with the tab, or "Tabs" on the Log view) and a row
+  reopened with it folds again after 120px more scrolling. The bar stays sticky and in
+  flow, so `main` is pushed down by exactly what the bar lost (`--tabh` on `html`, from
+  `TABS_H0` = bar height at the top; the 1px padding stops the first card's margin
+  merging with the push). `tabPush(grow)` sets the push for a change BEFORE the class
+  flips — never leave a layout with the page moved: a briefly shorter page gets its
+  scroll clamped for good, and Chromium's scroll anchoring chases a moved one (both
+  seen in tests). Cards only exist after Start, so the pre-start page barely scrolls;
   `max-width:400px` hides the header sparkline and tightens the brand row;
   `min-width:600px` splits an open card with a pure-CSS grid on `.ex-bd` (every child
   column 1, `table.log` column 2 spanning all rows, the trailing `1fr` row absorbs the

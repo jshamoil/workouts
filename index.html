@@ -351,7 +351,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-
    iOS keeps home-screen web apps OUT of the clock strip, so everything
    here works inside the app's own box. */
 #tabtog{display:none;appearance:none;background:none;border:1px solid #33393E;border-radius:6px;color:var(--ink);
- font-family:var(--disp);font-weight:700;font-size:16px;line-height:1;letter-spacing:.04em;padding:7px 9px;
+ font-family:var(--disp);font-weight:700;font-size:16px;line-height:1;letter-spacing:.04em;padding:6px 9px;
  cursor:pointer;flex:0 0 auto;-webkit-tap-highlight-color:transparent}
 #tabtog i{font-style:normal;color:var(--steel);font-size:10px;margin-left:5px;display:inline-block;transition:transform .2s}
 /* short screens: once a session is running the tab row folds behind a chip
@@ -359,9 +359,16 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-
 @media(max-height:720px){
  .bar.insess #tabtog{display:inline-block}
  .bar.insess:not(.tabsopen) [role=tablist]{display:none}
- .bar.tabsopen #tabtog{border-color:var(--red)}
- .bar.tabsopen #tabtog i{transform:rotate(180deg)}
 }
+/* every screen: the tab row also folds once the page is scrolled down and
+   returns at the top (Josh, 12/1). The page under the bar is pushed down by
+   exactly what the bar lost, so nothing jumps when the row goes. The 1px of
+   padding keeps the first card's own margin from merging with the push. */
+.bar.tabshy #tabtog{display:inline-block}
+.bar.tabshy:not(.tabsopen) [role=tablist]{display:none}
+.bar.tabshy ~ main{padding-top:1px;margin-top:calc(var(--tabh,1px) - 1px)}
+.bar.tabsopen #tabtog{border-color:var(--red)}
+.bar.tabsopen #tabtog i{transform:rotate(180deg)}
 /* narrow: the header sparkline yields so names stop wrapping to three
    lines (the full trend chart is still inside Setup & info) */
 @media(max-width:400px){
@@ -1531,7 +1538,7 @@ footer b{color:var(--ink);font-weight:500}
 </div></section><section role="tabpanel" id="s-AR" aria-labelledby="t-AR" class="pane" hidden><p class="pane-hd">0 movements · run in order<span data-saved class="saved"></span></p><p class="armnote" id="armnote" hidden></p></section><section role="tabpanel" id="s-WK" aria-label="Log" class="pane" hidden><div class="wkcard" id="goalwrap" hidden><h3>Goal</h3><div id="goalcard"></div></div><div class="wkcard"><h3>Muscle coverage · trailing 7 days</h3><div id="heatmap"></div><p class="wk-legend"><i class="lg lg-low"></i>under 8 sets <i class="lg lg-ok"></i>8–20 <i class="lg lg-hi"></i>20+</p></div><div class="wkcard"><h3>Consistency · last 8 weeks</h3><div id="cal"></div><p id="streak" class="wk-sub"></p><p class="wk-sub">tap a lit day for the full session</p></div><div class="wkcard" id="dayd" hidden><h3 id="dayd-h">Session detail</h3><div id="dayd-b"></div></div><div class="wkcard"><h3>Recomposition</h3><div id="recomp"></div></div><div class="wkcard"><h3>Bodyweight</h3><div id="bwcard"></div></div><div class="wkcard"><h3>Sync log · last attempts</h3><div id="synclog"></div></div><div class="wkcard"><h3>Display</h3><div id="dispdiag"></div></div></section></main>
 
 <footer>
-  <div class="ft-bar"><span id="mode">Checking storage…</span><span id="buildv">build 2026-12-01.a</span></div>
+  <div class="ft-bar"><span id="mode">Checking storage…</span><span id="buildv">build 2026-12-01.b</span></div>
   <p class="ft-tip" id="sync" hidden></p>
   <p class="ft-tip" id="syncclear" hidden><u>Already confirmed these landed in Airtable? Tap here to clear the queue.</u></p>
   <p class="ft-tip"><b>Finish</b> banks the session, syncs it to Airtable, and copies your log — paste it to Claude whenever you want the coach.</p>
@@ -2207,9 +2214,38 @@ document.addEventListener('visibilitychange', function(){ if(document.visibility
 window.addEventListener('resize', function(){ RESIZES++; clearTimeout(railLook.t); railLook.t = setTimeout(railLook, 120); });
 window.addEventListener('orientationchange', function(){ setTimeout(railLook, 300); });
 if(window.visualViewport) window.visualViewport.addEventListener('resize', function(){ clearTimeout(railLook.t); railLook.t = setTimeout(railLook, 120); });
+function chipLabel(want){
+  var chip = document.getElementById('tabtog');
+  if(!chip || chip.dataset.lbl === want) return;
+  chip.dataset.lbl = want;
+  chip.innerHTML = '';
+  chip.appendChild(document.createTextNode(want));
+  var ch9 = document.createElement('i');
+  ch9.textContent = '\u25BE';
+  chip.appendChild(ch9);
+}
+var TABS_Y = 0, TABS_H0 = 0, TABS_TL = 0;
+// while the row is folded by scrolling, the page under the bar is pushed down
+// by whatever the bar lost against its height at the top (TABS_H0), so the
+// page never moves when the bar changes. `grow` is how much taller the bar is
+// ABOUT to get: the push is set for that before the change, so no layout ever
+// exists with the page moved (a shorter page gets its scroll clamped, and
+// Chromium's scroll anchoring chases a moved one).
+function tabPush(grow){
+  var bar = document.querySelector('.bar');
+  if(!bar || !bar.classList.contains('tabshy')) return;
+  document.documentElement.style.setProperty('--tabh', (TABS_H0 - bar.getBoundingClientRect().height - (grow || 0)) + 'px');
+}
 function setTabsOpen(on){
   var bar = document.querySelector('.bar'), chip = document.getElementById('tabtog');
-  if(bar) bar.classList.toggle('tabsopen', !!on);
+  if(on) TABS_Y = window.pageYOffset || 0;
+  if(bar){
+    var tl0 = bar.querySelector('[role=tablist]'), was = bar.classList.contains('tabsopen');
+    if(on && !was) tabPush(TABS_TL);
+    if(!on && was && tl0) tabPush(-tl0.getBoundingClientRect().height);
+    bar.classList.toggle('tabsopen', !!on);
+    tabPush(0);
+  }
   if(chip) chip.setAttribute('aria-expanded', on ? 'true' : 'false');
 }
 (function(){
@@ -2219,9 +2255,33 @@ function setTabsOpen(on){
     setTabsOpen(!(bar && bar.classList.contains('tabsopen')));
   });
 })();
+// the tab row folds once the page is scrolled down, on every screen, and
+// returns at the top; the chip brings it back in between
+function tabShy(){
+  var bar = document.querySelector('.bar'); if(!bar) return;
+  var tl = bar.querySelector('[role=tablist]'), y = window.pageYOffset || 0;
+  var shy = bar.classList.contains('tabshy');
+  if(shy && y < 16){ bar.classList.remove('tabshy'); setTabsOpen(false); return; }   // back at the top
+  // a row brought back with the chip folds again once the page moves on
+  if(bar.classList.contains('tabsopen') && Math.abs(y - TABS_Y) > 120) setTabsOpen(false);
+  if(bar.classList.contains('tabsopen')) return;       // opened on purpose: leave it
+  if(!shy && y > 60 && tl && tl.offsetHeight > 0){   // 0 = already folded by the running-session rule
+    TABS_H0 = bar.getBoundingClientRect().height;
+    TABS_TL = tl.getBoundingClientRect().height;
+    document.documentElement.style.setProperty('--tabh', TABS_TL + 'px');
+    bar.classList.add('tabshy');
+    tabPush(0);
+  }
+}
+window.addEventListener('scroll', tabShy, {passive: true});
+// a turned or resized screen changes the bar: measure again from scratch
+window.addEventListener('resize', function(){
+  var bar = document.querySelector('.bar');
+  if(bar && bar.classList.contains('tabshy')){ bar.classList.remove('tabshy'); bar.classList.remove('tabsopen'); tabShy(); }
+});
 function select(code, focus){
   setTabsOpen(false);
-  if(code === 'WK'){ var barW = document.querySelector('.bar'); if(barW) barW.classList.remove('insess'); }
+  if(code === 'WK'){ var barW = document.querySelector('.bar'); if(barW) barW.classList.remove('insess'); chipLabel('Tabs'); }
   tabs.forEach(function(t){
     var on = t.dataset.s === code;
     t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1;
@@ -2941,15 +3001,7 @@ function updFinish(){
   if(barS) barS.classList.toggle('insess', sessStarted(code) && !savedToday(code));
   if(chip){
     var tSel = document.getElementById('t-' + code), tcSel = tSel && tSel.querySelector('.tc');
-    var want = (tcSel ? tcSel.textContent : disp(code));
-    if(chip.dataset.lbl !== want){
-      chip.dataset.lbl = want;
-      chip.innerHTML = '';
-      chip.appendChild(document.createTextNode(want));
-      var ch9 = document.createElement('i');
-      ch9.textContent = '\u25BE';
-      chip.appendChild(ch9);
-    }
+    chipLabel(tcSel ? tcSel.textContent : disp(code));
   }
   var pane = document.getElementById('s-' + code);
   if(pane){
