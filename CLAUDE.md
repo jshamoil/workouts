@@ -93,7 +93,13 @@ muscles, rest targets).
   float there and move when a Live Activity shows): header children keep a strip-wide
   right margin, the tick column widens with the tick at its left, the strip half of each
   set row shows last time's set (`data-last`, stamped in `renderPrev`), setup and note
-  inputs keep a right margin. Fixed pieces (toast, rest pill, dialog) are positioned from
+  inputs keep a right margin. **That includes the arrow on anything that folds (12/3.a,
+  Josh: "When I click the actual carrot on a drop down, it doesn't do anything. Only
+  when I click the box")**: a row that spans the strip still works from its left part,
+  but the arrow is what a thumb aims for, so on the card header it is ordered in front
+  of the sets×reps badge (the read-only badge takes the strip) and every
+  `details > summary` gets a strip-wide right padding. Any new fold-out row or
+  right-aligned control must be checked against the strip the same way. Fixed pieces (toast, rest pill, dialog) are positioned from
   the measured `--shown` / `--fixw`, because browsers disagree on the fixed box.
   (7) upright only: landscape keeps iOS's own layout until the strip side is known.
   (8) **leaving the widened layout is a fresh load, never an in-place tag restore**
