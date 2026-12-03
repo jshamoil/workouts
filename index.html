@@ -226,7 +226,7 @@ tr.xr td{border-top:0 !important;padding:2px 4px 12px}
 .bw-due.due{color:var(--amber)}
 #cal i[data-d]{cursor:pointer}
 #dayd h3{display:flex;justify-content:space-between;align-items:baseline}
-#dayd-x{appearance:none;background:none;border:none;color:var(--steel);font-size:14px;padding:0 2px;cursor:pointer}
+#dayd-x{appearance:none;background:none;border:none;color:var(--steel);font-size:14px;padding:8px 12px;margin:-8px -10px -8px 0;cursor:pointer}
 .dd-hd{font-family:var(--mono);font-size:11px;color:var(--ink);margin:0 0 8px;letter-spacing:.06em}
 .dd-hd i{font-style:normal;color:var(--steel)}
 .dd-ex{margin:0 0 10px}
@@ -425,6 +425,11 @@ html.railx .notebox{margin-right:var(--rail,0px)}
 html.railx .ex-hd .chev{order:1}
 html.railx .ex-hd .sr{order:2;flex:0 0 calc(var(--rail,0px) - 14px);max-width:none;box-sizing:border-box;padding:3px 4px}
 html.railx details > summary{padding-right:calc(14px + var(--rail,0px))}
+/* the history grid's newest days are its right-hand columns: the ones that
+   get tapped (Josh, 12/3: "Can't click a workout in the grid") */
+html.railx #cal{margin-right:var(--rail,0px)}
+html.railx #dayd h3{padding-right:var(--rail,0px)}
+html.railx .dd-acts{margin-right:var(--rail,0px)}
 #dispdiag button{appearance:none;background:var(--surf2);border:1px solid var(--line);border-radius:4px;color:var(--ink);
  font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:11px 14px;cursor:pointer;margin:2px 0 8px}
 #dispdiag button.on{border-color:#2F5C41;color:#8FD3A6}
@@ -1546,7 +1551,7 @@ footer b{color:var(--ink);font-weight:500}
 </div></section><section role="tabpanel" id="s-AR" aria-labelledby="t-AR" class="pane" hidden><p class="pane-hd">0 movements · run in order<span data-saved class="saved"></span></p><p class="armnote" id="armnote" hidden></p></section><section role="tabpanel" id="s-WK" aria-label="Log" class="pane" hidden><div class="wkcard" id="goalwrap" hidden><h3>Goal</h3><div id="goalcard"></div></div><div class="wkcard"><h3>Muscle coverage · trailing 7 days</h3><div id="heatmap"></div><p class="wk-legend"><i class="lg lg-low"></i>under 8 sets <i class="lg lg-ok"></i>8–20 <i class="lg lg-hi"></i>20+</p></div><div class="wkcard"><h3>Consistency · last 8 weeks</h3><div id="cal"></div><p id="streak" class="wk-sub"></p><p class="wk-sub">tap a lit day for the full session</p></div><div class="wkcard" id="dayd" hidden><h3 id="dayd-h">Session detail</h3><div id="dayd-b"></div></div><div class="wkcard"><h3>Recomposition</h3><div id="recomp"></div></div><div class="wkcard"><h3>Bodyweight</h3><div id="bwcard"></div></div><div class="wkcard"><h3>Sync log · last attempts</h3><div id="synclog"></div></div><div class="wkcard"><h3>Display</h3><div id="dispdiag"></div></div></section></main>
 
 <footer>
-  <div class="ft-bar"><span id="mode">Checking storage…</span><span id="buildv">build 2026-12-03.a</span></div>
+  <div class="ft-bar"><span id="mode">Checking storage…</span><span id="buildv">build 2026-12-03.b</span></div>
   <p class="ft-tip" id="sync" hidden></p>
   <p class="ft-tip" id="syncclear" hidden><u>Already confirmed these landed in Airtable? Tap here to clear the queue.</u></p>
   <p class="ft-tip"><b>Finish</b> banks the session, syncs it to Airtable, and copies your log — paste it to Claude whenever you want the coach.</p>

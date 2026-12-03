@@ -98,8 +98,16 @@ muscles, rest targets).
   when I click the box")**: a row that spans the strip still works from its left part,
   but the arrow is what a thumb aims for, so on the card header it is ordered in front
   of the sets×reps badge (the read-only badge takes the strip) and every
-  `details > summary` gets a strip-wide right padding. Any new fold-out row or
-  right-aligned control must be checked against the strip the same way. Fixed pieces (toast, rest pill, dialog) are positioned from
+  `details > summary` gets a strip-wide right padding. Same day, second report ("Can't
+  click a workout in the grid"): the Log tab's 14-column history grid `#cal` puts its
+  NEWEST days in the right-hand columns, i.e. under the strip — `#cal`, the day
+  detail's ✕ (`#dayd h3`) and its Copy / Re-sync row (`.dd-acts`) now keep a strip-wide
+  right margin. Two reports of one class: before shipping anything on the closed-phone
+  layout, sweep for it — in mobile emulation, walk every tab with all cards and
+  fold-outs open plus the Log view with a day open, and flag every element with a
+  pointer cursor or a `data-*` tap hook whose middle is past `visualViewport.width`
+  (the `.sr` badge is the one intended exception). Buttons/inputs alone miss bare
+  `<i>`/`<span>` targets like the grid cells. Fixed pieces (toast, rest pill, dialog) are positioned from
   the measured `--shown` / `--fixw`, because browsers disagree on the fixed box.
   (7) upright only: landscape keeps iOS's own layout until the strip side is known.
   (8) **leaving the widened layout is a fresh load, never an in-place tag restore**
