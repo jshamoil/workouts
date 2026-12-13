@@ -375,10 +375,10 @@
   },
   "a11": {
     "next": {
-      "w": 40,
-      "r": 12,
-      "asof": "2026-12-02",
-      "why": "35 went 15/14/14 — up 5"
+      "w": 45,
+      "r": 10,
+      "asof": "2026-12-14",
+      "why": "40 x 12 x3 clean — up 5. Ramp warm-up; first rep at 45 was the old twinge spot"
     },
     "meta": {
       "inc": 5
@@ -387,10 +387,10 @@
   },
   "a12": {
     "next": {
-      "w": 30,
-      "r": 12,
-      "asof": "2026-12-02",
-      "why": "30 went 15/12/10 — hold, aim 12+ on all three"
+      "w": 35,
+      "r": 10,
+      "asof": "2026-12-14",
+      "why": "30 went 15/12/12 — up 5"
     },
     "meta": {
       "inc": 5
@@ -399,10 +399,10 @@
   },
   "a13": {
     "next": {
-      "w": 70,
+      "w": 80,
       "r": 12,
-      "asof": "2026-11-30",
-      "why": "RESTART — ~75% of 10/27 (90)"
+      "asof": "2026-12-14",
+      "why": "80 on all three"
     },
     "meta": {
       "lo": 12,
@@ -660,10 +660,10 @@
       ]
     },
     "next": {
-      "w": 20,
+      "w": 25,
       "r": 40,
-      "asof": "2026-12-02",
-      "why": "12/1 did 40/40/35/30/30 at 20 — aim 40 on all five"
+      "asof": "2026-12-14",
+      "why": "25 x 40 on all five — 12/13 dropped to 20 for the last two"
     }
   },
   "b1a": {
