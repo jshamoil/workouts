@@ -428,17 +428,17 @@
     "next": {
       "w": 20,
       "r": 12,
-      "asof": "2026-11-30",
-      "why": "RESTART after ~5 weeks off — down from 25; holds first"
+      "asof": "2026-12-14",
+      "why": "STAGE 2: slow 3s down / 3s up at 20. Holds first. Tag elbow every set"
     },
     "equipment": "Rack pulley, high · ROTATING V-GRIP (new 9/4)",
     "note": "JOSH’S OWN FIX, 9/26: moving the elbows further back reduced elbow stress on the last set. That is the position from here. It changes the leverage, so expect fewer reps at the same weight at first — set 3 dropped to 7 the day he found it. Rebuild reps at 30 in the new position before adding load. Elbows stay fixed; only the forearms move.",
     "meta": {
       "n": 3
     },
-    "name": "Triceps Pushdown",
-    "sr": "3 × 12–15",
-    "execute": "Elbows pinned to your sides. Press down, control the return. Do not let the elbows drift forward.",
+    "name": "Triceps Pushdown — SLOW (elbow rehab stage 2)",
+    "sr": "3 × 12 · 3s down / 3s up",
+    "execute": "SLOW TEMPO (stage 2, from 12/13): 3 seconds pressing down, 3 seconds letting it back up, no bounce, no pause-and-drop. Same weight as before. Elbows pinned, only the forearms move. Pain rule: up to 3/10 during is OK if it is settled by next morning. A twinge on the first rep = finish the set lighter, tag it.",
     "setup": "ELBOWS SET FURTHER BACK (Josh, 9/26) — upper arms slightly behind the torso line rather than straight down at your sides. Rotating V-grip."
   },
   "b11": {
